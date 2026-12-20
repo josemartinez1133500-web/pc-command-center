@@ -1,9 +1,9 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "notes": [
-    "Update button: future fixes install with one click",
-    "Threats: only active threats are counted; resolved ones can be hidden",
-    "Desktop widget and standalone app window"
+    "New Drivers section: check your NVIDIA driver, Windows Update drivers and broken devices in one click",
+    "New My PC section: the exact model of every part, with Copy my specs",
+    "Temperature pop-ups: an alert over your game when the CPU or GPU gets too hot"
   ],
   "zip": "https://codeload.github.com/josemartinez1133500-web/pc-command-center/zip/refs/heads/main"
 }

@@ -12,7 +12,7 @@ $src  = Split-Path -Parent $MyInvocation.MyCommand.Path
 $dest = Join-Path $env:LOCALAPPDATA "PCCommandCenter"
 $old  = @{ health = (Join-Path $env:LOCALAPPDATA "PCHealth"); shield = (Join-Path $env:LOCALAPPDATA "PCShield"); boost = (Join-Path $env:LOCALAPPDATA "GameBoost") }
 
-foreach ($f in "hub.py", "hub.html", "app.pyw", "widget.html", "updater.py", "VERSION", "launch.ps1", "requirements.txt", "health\pchealth.py", "shield\pcshield.py", "boost\gameboost.py") {
+foreach ($f in "hub.py", "hub.html", "app.pyw", "widget.html", "updater.py", "drivers.py", "alerts.py", "specs.py", "VERSION", "launch.ps1", "requirements.txt", "health\pchealth.py", "shield\pcshield.py", "boost\gameboost.py") {
     if (-not (Test-Path (Join-Path $src $f))) { Fail "$f is missing. Extract the whole zip first, then run install.bat from the extracted folder." }
 }
 

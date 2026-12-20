@@ -20,6 +20,9 @@ If you installed the three apps separately before, the installer replaces them. 
 - **PC Health:** temperatures, fans, RAM, motherboard, PSU, network, gaming sessions and the weekly report.
 - **PC Shield:** antivirus scans, junk cleanup, bloatware, startup apps, security checklist and repair tools.
 - **Game Boost:** one-click boost, automatic boost when a game starts, Ctrl + Alt + B in-game, and the input-lag checklist.
+- **Drivers:** one click checks your graphics driver against NVIDIA's newest, finds driver updates from Windows Update (install the ones you tick), lists devices with missing or broken drivers, and shows how old your main drivers are.
+- **My PC:** the exact model of every part: CPU, graphics card, motherboard and BIOS, each RAM stick and slot, drives, monitors, network, audio, Windows, TPM and Secure Boot. **Copy my specs** gives a clean list to paste anywhere. Serial numbers are never read.
+- **Temperature pop-ups:** if your CPU or GPU hits Danger mid-game, a small alert pops up in the top-right corner over the game. Turn it on or off, choose Danger only or Risky & Danger, sound, and Test pop-up under Temperatures on the Overview.
 
 Everything runs in the background from the moment you sign in. Closing the window doesn't stop anything; Game Boost still boosts your games automatically.
 

@@ -9,7 +9,7 @@ others down), restarts any that stop, and serves the combined window on http://l
 """
 import argparse, atexit, json, os, platform, secrets, socket, subprocess, sys, threading, time
 import urllib.request, urllib.parse, urllib.error
-import updater
+import updater, drivers, alerts, specs
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -140,6 +140,24 @@ def post_json(port, path, body=None, timeout=5):
 
 
 # ------------------------------------------------------------ summary for the Overview page
+def health_summary():
+    try:
+        n = get_json(APPS["health"]["port"], "/api/now")
+        c, g, net, ram = n.get("cpu") or {}, n.get("gpu") or {}, n.get("net") or {}, n.get("ram") or {}
+        return {"score": n.get("score"), "reasons": n.get("score_reasons") or [], "host": n.get("host"),
+                "source": n.get("source"), "uptime": n.get("uptime_s"),
+                "cpu": {"name": c.get("name"), "temp": c.get("temp"), "load": c.get("load"),
+                        "level": n.get("cpu_level"), "state": n.get("cpu_state")},
+                "gpu": {"name": g.get("name"), "temp": g.get("temp"), "load": g.get("load"),
+                        "level": n.get("gpu_level"), "state": n.get("gpu_state")},
+                "ram": {"pct": ram.get("pct"), "used": ram.get("used_gb"), "total": ram.get("total_gb")},
+                "net": {"ping": net.get("ping_ms"), "jitter": net.get("jitter_ms"), "loss": net.get("loss_pct"),
+                        "down": net.get("down_mbps"), "up": net.get("up_mbps"), "speedtest": net.get("speedtest")},
+                "disks": n.get("disks") or [], "gaming": n.get("gaming") or {}, "insights": n.get("insights") or []}
+    except Exception as e:
+        return {"error": str(e)}
+
+
 def summary():
     out = {"ts": time.time(), "apps": {}}
     for key, a in APPS.items():
@@ -151,23 +169,7 @@ def summary():
                             "error": last_error(key) if crashed else None}
 
     def health():
-        try:
-            n = get_json(APPS["health"]["port"], "/api/now")
-            c, g, net, ram = n.get("cpu") or {}, n.get("gpu") or {}, n.get("net") or {}, n.get("ram") or {}
-            out["health"] = {"score": n.get("score"), "reasons": n.get("score_reasons") or [], "host": n.get("host"),
-                             "source": n.get("source"), "uptime": n.get("uptime_s"),
-                             "cpu": {"name": c.get("name"), "temp": c.get("temp"), "load": c.get("load"),
-                                     "level": n.get("cpu_level"), "state": n.get("cpu_state")},
-                             "gpu": {"name": g.get("name"), "temp": g.get("temp"), "load": g.get("load"),
-                                     "level": n.get("gpu_level"), "state": n.get("gpu_state")},
-                             "ram": {"pct": ram.get("pct"), "used": ram.get("used_gb"), "total": ram.get("total_gb")},
-                             "net": {"ping": net.get("ping_ms"), "jitter": net.get("jitter_ms"), "loss": net.get("loss_pct"),
-                                     "down": net.get("down_mbps"), "up": net.get("up_mbps"),
-                                     "speedtest": net.get("speedtest")},
-                             "disks": n.get("disks") or [], "gaming": n.get("gaming") or {},
-                             "insights": n.get("insights") or []}
-        except Exception as e:
-            out["health"] = {"error": str(e)}
+        out["health"] = health_summary()
 
     def shield():
         try:
@@ -248,9 +250,14 @@ class H(BaseHTTPRequestHandler):
             out = summary()
             out["update"] = updater.status()
             out["boot"] = BOOT
+            out["alerts"] = {"settings": alerts.settings(), "recent": alerts.STATE["recent"][:5]}
             return self.send(out)
         if p == "/api/update":
             return self.send(updater.status())
+        if p == "/api/drivers":
+            return self.send(drivers.state())
+        if p == "/api/specs":
+            return self.send(specs.state())
         self.send({"error": "not found"}, code=404)
 
     def do_POST(self):
@@ -262,6 +269,30 @@ class H(BaseHTTPRequestHandler):
             b = json.loads(self.rfile.read(n) or b"{}")
         except Exception:
             b = {}
+        if p == "/api/specs/scan":
+            threading.Thread(target=specs.scan, daemon=True).start()
+            return self.send({"ok": True})
+        if p == "/api/drivers/check":
+            drivers.check_all()
+            return self.send({"ok": True})
+        if p == "/api/drivers/wu/search":
+            threading.Thread(target=drivers.wu_search, daemon=True).start()
+            return self.send({"ok": True})
+        if p == "/api/drivers/wu/install":
+            ids = [str(i) for i in (b.get("ids") or [])][:50]
+            threading.Thread(target=drivers.wu_install, args=(ids,), daemon=True).start()
+            return self.send({"ok": True})
+        if p == "/api/drivers/open":
+            return self.send({"ok": drivers.open_target(str(b.get("what")))})
+        if p == "/api/alerts/settings":
+            s2 = {}
+            if "alerts" in b: s2["alerts"] = bool(b["alerts"])
+            if b.get("alert_level") in ("danger", "risky"): s2["alert_level"] = b["alert_level"]
+            if "alert_sound" in b: s2["alert_sound"] = bool(b["alert_sound"])
+            return self.send(alerts.save_settings(**s2))
+        if p == "/api/alerts/test":
+            threading.Thread(target=alerts.test, daemon=True).start()
+            return self.send({"ok": True})
         if p == "/api/update/check":
             return self.send(updater.check())
         if p == "/api/update/apply":
@@ -331,6 +362,7 @@ def main():
         return
     threading.Thread(target=supervise, daemon=True).start()
     threading.Thread(target=updater.auto_check_loop, daemon=True).start()
+    threading.Thread(target=alerts.loop, args=(health_summary,), daemon=True).start()
     if sys.stdout:
         print(f"PC Command Center running -> http://localhost:{a.port}")
     try:

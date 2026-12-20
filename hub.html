@@ -10,7 +10,7 @@
   color-scheme:dark;
   --bg:#07090f; --side:#0a0e16; --card:#10151f; --card2:#151b27; --line:#1e2635; --line2:#2a3446;
   --text:#e9eef6; --text2:#9aa5b7; --text3:#677387;
-  --health:#338ced; --shield:#19c37d; --boost:#ff5a2e; --hub:#8b6cff;
+  --health:#338ced; --drv:#22b8cf; --spec:#e05ad0; --shield:#19c37d; --boost:#ff5a2e; --hub:#8b6cff;
   --ideal:#0aac23; --good:#22b8cf; --risky:#fbb315; --danger:#dc3c3d;
   --r:16px;
 }
@@ -139,6 +139,36 @@ iframe{width:100%;height:100%;border:0;display:block;background:var(--bg)}
 .down b{display:block;color:var(--text);font-size:18px;margin-bottom:6px}
 .spin{width:28px;height:28px;border:3px solid var(--line2);border-top-color:var(--hub);border-radius:50%;animation:sp 1s linear infinite;margin:0 auto 14px}
 @keyframes sp{to{transform:rotate(360deg)}}
+
+.view.scroll{overflow:auto}
+.dtbl{width:100%;border-collapse:collapse;font-size:13px}
+.dtbl th{text-align:left;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);font-weight:750;padding:6px 8px;border-bottom:1px solid var(--line)}
+.dtbl td{padding:9px 8px;border-bottom:1px solid var(--line);color:var(--text2);vertical-align:top}
+.dtbl td b{color:var(--text)}
+.dtbl tr:last-child td{border-bottom:0}
+.gpuh{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.gpuh .vers{display:grid;grid-template-columns:repeat(2,minmax(140px,1fr));gap:10px;flex:1;min-width:280px}
+.big2{font-size:22px;font-weight:850;margin-top:3px}
+.row-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.wu{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);margin-bottom:8px;cursor:pointer}
+.wu input{margin-top:3px;accent-color:var(--drv);width:16px;height:16px}
+.wu b{display:block;font-size:13.5px}.wu small{color:var(--text3)}
+.spec .card{padding:16px 18px}
+.spec .nm{font-size:17px;font-weight:800;letter-spacing:-.01em;margin:2px 0 8px;user-select:text}
+.spec .kv b{user-select:text}
+.stick{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px;align-items:center}
+.stick:last-child{border-bottom:0}
+.slotbadge{font-size:11px;font-weight:750;padding:3px 8px;border-radius:7px;background:var(--card2);border:1px solid var(--line2);color:var(--text2)}
+.alrt{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+.alrt .lbl{font-weight:700}
+.sw{all:unset;cursor:pointer;width:34px;height:20px;border-radius:99px;background:var(--line2);position:relative;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--health)}.sw.on::after{left:17px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;padding:5px 10px;font-size:12px;font-weight:650;color:var(--text2)}
+.seg button.on{background:var(--card2);color:var(--text)}
+.mini{all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;border:1px solid var(--line2);color:var(--text2)}
+.mini:hover{color:var(--text);border-color:var(--health)}
 </style>
 </head>
 <body>
@@ -150,6 +180,8 @@ iframe{width:100%;height:100%;border:0;display:block;background:var(--bg)}
     <button data-v="health" style="--c:var(--health)"><div class="ni"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><div><b>PC Health</b><span class="s" id="sHealth">Temperatures & hardware</span></div></button>
     <button data-v="shield" style="--c:var(--shield)"><div class="ni"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><div><b>PC Shield</b><span class="s" id="sShield">Antivirus & cleanup</span></div></button>
     <button data-v="boost" style="--c:var(--boost)"><div class="ni"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></div><div><b>Game Boost</b><span class="s" id="sBoost">Lower input lag</span></div></button>
+    <button data-v="drivers" style="--c:var(--drv)"><div class="ni"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></div><div><b>Drivers</b><span class="s" id="sDrv">Check GPU &amp; PC drivers</span></div></button>
+    <button data-v="specs" style="--c:var(--spec)"><div class="ni"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><div><b>My PC</b><span class="s" id="sSpec">Every part, by name</span></div></button>
   </nav>
   <button class="wbtn" id="wBtn" style="display:none"><span class="wi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><rect x="12" y="8" width="6" height="6" rx="1"/><path d="M8 21h8"/></svg></span><span><b>Desktop widget</b><small id="wSub">Show on desktop</small></span><span class="tg" id="wTg"></span></button>
   <div class="upd" id="upd"></div>
@@ -189,6 +221,7 @@ iframe{width:100%;height:100%;border:0;display:block;background:var(--bg)}
       <div class="card c7">
         <div class="ch"><h3>Temperatures</h3><span class="faint" style="font-size:12.5px">Rated for what each part is doing right now</span><button class="open" data-go="health" style="--c:var(--health)">Details →</button></div>
         <div id="temps"></div>
+        <div class="alrt" id="alrt"></div>
       </div>
       <div class="card c5">
         <div class="ch"><h3>Network</h3><span class="chip" id="netChip" style="--c:var(--ideal)">–</span></div>
@@ -211,6 +244,8 @@ iframe{width:100%;height:100%;border:0;display:block;background:var(--bg)}
   <section class="view" id="v-health"></section>
   <section class="view" id="v-shield"></section>
   <section class="view" id="v-boost"></section>
+  <section class="view scroll" id="v-drivers"><div class="wrap" id="drvWrap"></div></section>
+  <section class="view scroll" id="v-specs"><div class="wrap" id="specWrap"></div></section>
 </main>
 <div class="toast" id="toast"></div>
 <div class="modal" id="updModal"><div class="box">
@@ -241,6 +276,7 @@ function show(v){
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));
   document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));
   const el= v=="ov"? $("ov") : $("v-"+v); el.classList.add("on");
+  if(v=="drivers"||v=="specs") return openPage(v);
   if(v!="ov") frame(v);
 }
 function frame(v){
@@ -292,7 +328,7 @@ function render(){
   $("hostline").textContent=[H.host, H.uptime?`up ${dur(H.uptime)}`:null, new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})].filter(Boolean).join(" · ");
   // services
   $("svcs").innerHTML=Object.entries(A).map(([k,a])=>`<div class="svc"><span class="d" style="background:${a.up?"var(--ideal)":a.crashed?"var(--danger)":"var(--risky)"}"></span>${esc(a.name)}<span style="margin-left:auto">${a.up?"running":a.crashed?"<span style='color:var(--danger)'>problem</span>":"starting…"}</span></div>`).join("");
-  if(VIEW&&VIEW!="ov") frame(VIEW);
+  if(["health","shield","boost"].includes(VIEW)) frame(VIEW);
 
   // PC Health card
   const tempsOk=H.cpu&&H.cpu.temp!=null;
@@ -374,16 +410,42 @@ async function poll(){
     if(!MOCK){ if(BOOT&&S.boot&&S.boot!==BOOT){ location.reload(); return; } BOOT=BOOT||S.boot; } }
   catch(e){ if(UPDATING){ $("umStep").textContent="Restarting…"; return; }
     if(!S){ MOCK=true; $("demoNote").style.display="block"; S=Mock.state(); } }
-  render(); renderUpd();
+  render(); renderUpd(); renderAlerts();
 }
 
 /* ---------- preview data (only when this file is opened on its own) */
 const MU={current:"1.4.0",latest:"1.5.0",available:true,configured:true,notes:["Example: new widget themes","Example: faster startup"]};
+const MAL={settings:{alerts:true,alert_level:"danger",alert_sound:true},recent:[]};
+const MD={scanned:Date.now()/1000-120,scanning:false,gpu_checking:false,gpu_error:null,
+  gpu:{name:"NVIDIA GeForce RTX 4070 Ti SUPER",vendor:"NVIDIA",installed:"566.36",installed_date:Date.now()/1000-120*86400,latest:"581.80",latest_date:Date.now()/1000-9*86400,latest_name:"GeForce Game Ready Driver",download:"x",notes_url:"x",up_to_date:false,nv_app:true},
+  wu:{searching:false,installing:false,updates:null,searched:null,error:null,result:null},
+  devices:[],
+  key:[{cls_txt:"Graphics",name:"NVIDIA GeForce RTX 4070 Ti SUPER",maker:"NVIDIA",ver:"32.0.15.6636",date:Date.now()/1000-120*86400},
+       {cls_txt:"Network",name:"Realtek Gaming 2.5GbE Family Controller",maker:"Realtek",ver:"10.68.815.2023",date:Date.now()/1000-500*86400},
+       {cls_txt:"Network",name:"Intel(R) Wi-Fi 6E AX211 160MHz",maker:"Intel",ver:"23.60.0.10",date:Date.now()/1000-300*86400},
+       {cls_txt:"Audio",name:"Realtek USB Audio",maker:"Realtek",ver:"6.3.9600.2355",date:Date.now()/1000-900*86400},
+       {cls_txt:"Chipset / system",name:"Intel(R) Management Engine Interface #1",maker:"Intel",ver:"2406.5.5.0",date:Date.now()/1000-280*86400}]};
+const MS={scanning:false,ts:Date.now()/1000-60,error:null,text:"CPU: Intel Core i7-14700K\nGPU: NVIDIA GeForce RTX 4070 Ti SUPER (16 GB)",data:{
+  pc:{name:"JosePC",maker:"To Be Filled By O.E.M.",model:""},os:{name:"Microsoft Windows 11 Home",display:"24H2",build:"26100",arch:"64-bit",installed:Date.now()/1000-400*86400},
+  cpu:[{name:"Intel Core i7-14700K",cores:20,threads:28,mhz:3400,socket:"LGA1700",l2:28672,l3:33792}],
+  gpu:[{name:"NVIDIA GeForce RTX 4070 Ti SUPER",maker:"NVIDIA",vram:16*2**30,driver:"32.0.15.6636",res:"2560 x 1440",hz:165}],
+  board:{maker:"ASUSTeK COMPUTER INC.",model:"TUF GAMING Z790-PLUS WIFI",rev:"Rev 1.xx",bios:"1801",bios_maker:"American Megatrends Inc.",bios_date:Date.now()/1000-420*86400},
+  ram:[{slot:"DIMM_A2",maker:"Corsair",part:"CMK32GX5M2B6000C36",size:16*2**30,speed:4800,rated:6000,type_txt:"DDR5",volts:1100},{slot:"DIMM_B2",maker:"Corsair",part:"CMK32GX5M2B6000C36",size:16*2**30,speed:4800,rated:6000,type_txt:"DDR5",volts:1100}],ram_slots:4,
+  disks:[{name:"Samsung SSD 990 PRO 2TB",type:"NVMe SSD",bus:"NVMe",size:2e12,health:"Healthy"},{name:"WD Blue SN580 4TB",type:"NVMe SSD",bus:"NVMe",size:4e12,health:"Healthy"}],
+  monitors:[{name:"VG27AQ1A",maker:"AUS",year:2023}],net:[{name:"Realtek Gaming 2.5GbE Family Controller",kind:"Ethernet",up:true,speed:"1 Gbps"},{name:"Intel(R) Wi-Fi 6E AX211 160MHz",kind:"Wi-Fi",up:false}],
+  audio:["Realtek USB Audio","NVIDIA High Definition Audio"],tpm:{present:true,ready:true},secureboot:false}};
 const Mock=(()=>{ let boost=false,since=0,scanning=0; const t0=Date.now()/1000;
   return { upd(p){ if(p.endsWith("apply")){ MU.step="Downloading the update…"; setTimeout(()=>MU.step="Installing…",1500); setTimeout(()=>{ Object.assign(MU,{current:"1.5.0",available:false,step:null}); UPDATING=false; $("updModal").classList.remove("on"); toast("Updated to version 1.5.0"); },3500); return {ok:true}; } return MU; },
    act(id){ if(id=="boost"){boost=true;since=Date.now()/1000;} if(id=="restore") boost=false; if(id=="quickscan") scanning=Date.now()/1000; },
+   api(p,b){ const now=Date.now()/1000;
+     if(p=="/api/alerts/settings"){ Object.assign(MAL.settings,b); return MAL.settings; }
+     if(p=="/api/drivers/wu/search"){ MD.wu.searching=true; setTimeout(()=>{ MD.wu.searching=false; MD.wu.searched=Date.now()/1000; MD.wu.updates=[{id:"3f2a9c1e-0000-4c1b-9a7e-1b2c3d4e5f60",title:"Realtek Semiconductor Corp. - Extension - 10.0.22621.31289",cls:"Extension",maker:"Realtek",date:now-40*86400,size:2.1e6},{id:"9b8e7d6c-1111-4f2e-8d3c-a1b2c3d4e5f6",title:"Intel - System - 10.1.19444.8378",cls:"System",maker:"INTEL",date:now-200*86400,size:0.4e6}]; },1500); return {ok:true}; }
+     if(p=="/api/drivers/check"){ return {ok:true}; }
+     if(p=="/api/drivers") return MD;
+     if(p=="/api/specs") return MS;
+     return {ok:true}; },
    state(){ const now=Date.now()/1000, w=x=>x+Math.sin(now/7+x)*1.5;
-    return {update:MU,apps:{health:{name:"PC Health",port:8777,up:true},shield:{name:"PC Shield",port:8780,up:true},boost:{name:"Game Boost",port:8782,up:true}},
+    return {update:MU,alerts:MAL,apps:{health:{name:"PC Health",port:8777,up:true},shield:{name:"PC Shield",port:8780,up:true},boost:{name:"Game Boost",port:8782,up:true}},
      health:{score:92,reasons:["GPU temperature is Good for gaming load (-5)"],host:"JosePC",uptime:now-t0+5*3600+1200,source:"demo",
        cpu:{name:"Intel Core i7-14700K",temp:w(boost?68:52),load:boost?54:14,level:boost?1:0,state:boost?"gaming":"low"},
        gpu:{name:"NVIDIA GeForce RTX 4070 Ti SUPER",temp:w(boost?66:41),load:boost?92:6,level:boost?1:0,state:boost?"gaming":"idle"},
@@ -394,12 +456,150 @@ const Mock=(()=>{ let boost=false,since=0,scanning=0; const t0=Date.now()/1000;
      boost:{active:boost,since,game:boost?"EA SPORTS FC 27":null,mem:{avail:(boost?13.4:16.9)*2**30},settings:{auto_boost:true},net:{},
        todo:[{name:"Hardware-accelerated GPU scheduling",detail:"Off: turn on in Graphics settings (needs a restart)"}]}}; } }; })();
 
+/* ---------- small helpers for the built-in pages */
+async function api(path,body){
+  if(MOCK) return Mock.api(path,body);
+  try{ const r=await fetch(path,body===undefined?{cache:"no-store"}:{method:"POST",headers:{"Content-Type":"application/json","X-Token":TOKEN},body:JSON.stringify(body||{})});
+    return await r.json(); }catch(e){ return {error:"Not connected"}; }
+}
+const day=ts=>ts?new Date(ts*1000).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):"–";
+const age=ts=>{ if(!ts) return ""; const d=(Date.now()/1000-ts)/86400; return d<45?`${Math.max(1,Math.round(d))} days old`:d<700?`${Math.round(d/30)} months old`:`${(d/365).toFixed(1)} years old`; };
+const GB=b=>b?Math.round(b/2**30)+" GB":"–";
+const PG={}; // last data per page
+
+/* ---------- temperature pop-up settings (Overview, under Temperatures) */
+function renderAlerts(){
+  const A=(S&&S.alerts)||{}, s=A.settings; if(!s){ $("alrt").innerHTML=""; return; }
+  const last=(A.recent||[])[0];
+  const h=`<span class="lbl">🔔 Pop-up when it gets too hot</span><button class="sw ${s.alerts?"on":""}" id="alOn" title="Turn pop-ups on or off"></button>
+    <span class="seg" style="${s.alerts?"":"opacity:.45;pointer-events:none"}"><button data-al="danger" class="${s.alert_level=="danger"?"on":""}">Danger only</button><button data-al="risky" class="${s.alert_level=="risky"?"on":""}">Risky &amp; Danger</button></span>
+    <button class="mini" id="alSnd" style="${s.alerts?"":"opacity:.45;pointer-events:none"}">${s.alert_sound?"🔊 Sound on":"🔇 Sound off"}</button>
+    <button class="mini" id="alTest">Test pop-up</button>
+    <span class="faint" style="margin-left:auto;font-size:12px">${last?`Last alert: ${esc(last.title)} · ${ago(last.ts)}`:"Works during games, on top of other windows"}</span>`;
+  if($("alrt")._h===h) return; $("alrt")._h=h; $("alrt").innerHTML=h;
+  const save=async kw=>{ const r=await api("/api/alerts/settings",kw); if(r&&!r.error){ S.alerts=Object.assign({},S.alerts,{settings:r}); renderAlerts(); } else toast("Couldn't save"); };
+  $("alOn").onclick=()=>save({alerts:!s.alerts});
+  $("alSnd").onclick=()=>save({alert_sound:!s.alert_sound});
+  $("alrt").querySelectorAll("[data-al]").forEach(b=>b.onclick=()=>save({alert_level:b.dataset.al}));
+  $("alTest").onclick=async()=>{ await api("/api/alerts/test",{}); toast(MOCK?"The pop-up appears in the installed app":"Test pop-up sent. Look at the top-right of your screen"); };
+}
+
+/* ---------- built-in pages: Drivers and My PC */
+let PTIMER=null;
+function openPage(v){ clearInterval(PTIMER); loadPage(v,true); PTIMER=setInterval(()=>{ if(VIEW==v) loadPage(v); else clearInterval(PTIMER); },2500); }
+async function loadPage(v,first){
+  const d=await api(v=="drivers"?"/api/drivers":"/api/specs"); if(!d||d.error=="Not connected") return;
+  if(v=="drivers"&&first&&!d.scanned&&!d.scanning&&!d.gpu_checking&&!d.gpu){ api("/api/drivers/check",{}); d.scanning=true; d.gpu_checking=true; }
+  const j=JSON.stringify(d); if(PG[v]&&PG[v].j===j&&!first) return; PG[v]={d,j};
+  v=="drivers"?renderDrivers(d):renderSpecs(d);
+}
+const SEL=new Set();
+function renderDrivers(D){
+  const g=D.gpu, w=D.wu||{}, busy=D.scanning||D.gpu_checking;
+  const spin=`<span class="spin" style="display:inline-block;width:14px;height:14px;border-width:2px;margin:0;vertical-align:-2px"></span>`;
+  let gpuStatus, gpuBtns="";
+  if(D.gpu_checking&&!g) gpuStatus=`<span class="chip" style="--c:var(--drv)">${spin} Checking…</span>`;
+  else if(!g) gpuStatus=`<span class="chip" style="--c:var(--text3)">${esc(D.gpu_error||"Not checked yet")}</span>`;
+  else if(g.up_to_date===true) gpuStatus=`<span class="chip" style="--c:var(--ideal)"><i>✓</i>Up to date</span>`;
+  else if(g.up_to_date===false) gpuStatus=`<span class="chip" style="--c:var(--risky)"><i>↑</i>Update available</span>`;
+  else gpuStatus=`<span class="chip" style="--c:var(--text3)">Couldn't compare</span>`;
+  if(g){
+    if(g.vendor=="NVIDIA"){
+      if(g.up_to_date===false) gpuBtns+= g.nv_app? `<button class="btn hot" data-open="nvidia_app" style="background:linear-gradient(135deg,#76b900,#4e8a00)"><i>↻</i>Update in NVIDIA App</button>`:"";
+      if(g.download) gpuBtns+=`<button class="btn" data-open="download" style="--c:var(--drv)"><i>⬇</i>${g.up_to_date===false?"Download installer":"Re-download this driver"}</button>`;
+      if(g.notes_url) gpuBtns+=`<button class="btn" data-open="notes" style="--c:var(--drv)"><i>📄</i>What's new</button>`;
+      if(!g.download) gpuBtns+=`<button class="btn" data-open="${g.nv_app?"nvidia_app":"nvidia_site"}" style="--c:var(--drv)"><i>↗</i>${g.nv_app?"Open NVIDIA App":"NVIDIA driver page"}</button>`;
+    } else gpuBtns+=`<button class="btn" data-open="${g.vendor=="AMD"?"amd_site":"intel_site"}" style="--c:var(--drv)"><i>↗</i>${esc(g.vendor||"")} driver page</button>`;
+  }
+  const ups=w.updates||[];
+  for(const id of [...SEL]) if(!ups.some(u=>u.id==id)) SEL.delete(id);
+  let wuBody;
+  if(w.installing) wuBody=`<div class="prog" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--card2);font-weight:650">${spin}${esc(w.progress||"Installing…")} Don't turn off your PC.</div>`;
+  else if(w.searching) wuBody=`<div class="muted">${spin} Asking Windows Update for drivers made for your PC… this can take a minute.</div>`;
+  else if(w.searched==null) wuBody=`<div class="muted">Windows Update has drivers made for your exact hardware (chipset, Wi-Fi, Bluetooth, audio). Click <b>Look for updates</b>.</div>`;
+  else if(!ups.length) wuBody=`<div class="allgood"><span class="chip" style="--c:var(--ideal)">✓</span>No driver updates waiting. Checked ${ago(w.searched)}.</div>`;
+  else wuBody=ups.map(u=>`<label class="wu"><input type="checkbox" data-id="${esc(u.id)}" ${SEL.has(u.id)?"checked":""}><div><b>${esc(u.title)}</b><small>${esc([u.cls,u.maker,u.date?day(u.date):null,u.size?(u.size<1e6?"<1":(u.size/1e6).toFixed(0))+" MB":null].filter(Boolean).join(" · "))}</small></div></label>`).join("");
+  const res=w.result? `<div class="${w.result.ok?"allgood":"note"}" style="margin-top:10px">${w.result.ok?"✓ ":""}${esc(w.result.count||"")} ${esc(w.result.msg)}</div>`:"";
+  const err=w.error?`<div class="note" style="margin-top:10px">${esc(w.error)}</div>`:"";
+  const bad=D.devices||[];
+  const devBody= D.devices==null? `<div class="muted">${busy?spin+" Checking every device…":"Not checked yet"}</div>`
+    : bad.length? bad.map(b=>`<div class="todo" style="--c:var(--danger);cursor:default;margin-bottom:8px"><div class="dot" style="background:var(--danger)">!</div><div><div class="t">${esc(b.name)}</div><div class="s">${esc(b.problem)}${b.cls?" · "+esc(b.cls):""}</div></div></div>`).join("")
+    : `<div class="allgood"><span class="chip" style="--c:var(--ideal)">✓</span>Every device is working. No missing or broken drivers.</div>`;
+  const key=D.key||[];
+  const keyBody= key.length? `<table class="dtbl"><tr><th>Type</th><th>Device</th><th>Made by</th><th>Version</th><th>Driver date</th></tr>${key.map(k=>`<tr><td>${esc(k.cls_txt)}</td><td><b>${esc(k.name)}</b></td><td>${esc(k.maker)}</td><td>${esc(k.ver)}</td><td>${day(k.date)} <span class="faint">${age(k.date)}</span></td></tr>`).join("")}</table>`
+    : `<div class="muted">${busy?spin+" Reading drivers…":"Nothing to show yet"}</div>`;
+  $("drvWrap").innerHTML=`
+   <div class="top"><div><h1>Drivers</h1><div class="sub">${D.scanned?`Checked ${ago(D.scanned)}`:busy?"Checking…":"Graphics card, Windows Update and every device, in one click"}</div></div><span class="spacer"></span>
+     <div class="actions"><button class="btn hot" id="dAll" style="background:linear-gradient(135deg,#22b8cf,#1477c9)" ${busy?"disabled":""}><i>${busy?"…":"↻"}</i>${busy?"Checking…":"Check everything"}</button>
+     <button class="btn" data-open="devmgmt" style="--c:var(--drv)"><i>⚙</i>Device Manager</button></div></div>
+   <div class="grid">
+    <div class="card app c12" style="--c:var(--drv)">
+      <div class="ch"><div class="ni">🎮</div><h3>Graphics driver</h3>${gpuStatus}</div>
+      <div class="gpuh"><div style="min-width:240px"><div class="k">${esc(g&&g.vendor||"GPU")}</div><div class="big2">${esc(g?g.name:"Your graphics card")}</div>
+        <div class="faint" style="font-size:12.5px;margin-top:4px">The driver matters most for games: new ones fix crashes and add game-ready tweaks.</div></div>
+        <div class="vers"><div class="st"><div class="k">You have</div><div class="v">${esc(g&&g.installed||"–")}</div><div class="faint" style="font-size:12px">${g&&g.installed_date?day(g.installed_date)+" · "+age(g.installed_date):""}</div></div>
+        <div class="st"><div class="k">Newest from ${esc(g&&g.vendor||"maker")}</div><div class="v" style="color:${g&&g.up_to_date===false?"var(--risky)":"inherit"}">${esc(g&&g.latest||"–")}</div><div class="faint" style="font-size:12px">${g&&g.latest_date?day(g.latest_date):g&&g.vendor&&g.vendor!="NVIDIA"?"Check on the maker's site":""}</div></div></div></div>
+      ${D.gpu_error&&g?`<div class="note" style="margin:12px 0 0">${esc(D.gpu_error)}</div>`:""}
+      <div class="row-acts">${gpuBtns}</div>
+    </div>
+    <div class="card c7"><div class="ch"><h3>Windows Update drivers</h3>${ups.length?`<span class="chip" style="--c:var(--risky)">${ups.length} available</span>`:""}
+       <span style="margin-left:auto;display:flex;gap:8px">${ups.length&&!w.installing?`<button class="btn green" id="wuInst" ${SEL.size?"":"disabled style='opacity:.5'"}><i>⬇</i>Install selected (${SEL.size})</button>`:""}
+       <button class="btn" id="wuFind" style="--c:var(--drv)" ${w.searching||w.installing?"disabled":""}><i>⌕</i>${w.searched?"Check again":"Look for updates"}</button></span></div>
+       ${wuBody}${res}${err}
+       ${ups.length?`<div class="faint" style="font-size:12px;margin-top:8px">Tip: skip graphics drivers here; the NVIDIA one above is newer. <a href="#" id="wuSet" style="color:var(--drv)">Open in Windows Settings</a></div>`:""}</div>
+    <div class="card c5"><div class="ch"><h3>Devices with problems</h3>${D.devices&&bad.length?`<span class="chip" style="--c:var(--danger)">${bad.length}</span>`:""}</div>${devBody}</div>
+    <div class="card c12"><div class="ch"><h3>Your main drivers</h3><span class="faint" style="font-size:12.5px">Graphics, network, audio and chipset. Drivers over 2 years old are worth updating.</span></div>${keyBody}</div>
+   </div>`;
+  const W=$("drvWrap");
+  W.querySelectorAll("[data-open]").forEach(b=>b.onclick=async()=>{ const r=await api("/api/drivers/open",{what:b.dataset.open}); if(MOCK) toast("Opens in the installed app"); else if(r&&r.ok===false) toast("Couldn't open that"); });
+  $("dAll").onclick=async()=>{ await api("/api/drivers/check",{}); toast("Checking all drivers…"); loadPage("drivers",true); };
+  $("wuFind").onclick=async()=>{ await api("/api/drivers/wu/search",{}); loadPage("drivers",true); };
+  const ws=$("wuSet"); if(ws) ws.onclick=e=>{ e.preventDefault(); api("/api/drivers/open",{what:"windows_update"}); };
+  W.querySelectorAll("[data-id]").forEach(c=>c.onchange=()=>{ c.checked?SEL.add(c.dataset.id):SEL.delete(c.dataset.id); renderDrivers(D); });
+  const wi=$("wuInst"); if(wi) wi.onclick=async()=>{ if(!SEL.size) return; await api("/api/drivers/wu/install",{ids:[...SEL]}); SEL.clear(); toast("Installing drivers… keep the app open"); loadPage("drivers",true); };
+  const n=(g&&g.up_to_date===false?1:0)+(ups.length?1:0)+bad.length;
+  $("sDrv").textContent= busy?"Checking…": n?`${n} thing${n>1?"s":""} to update`:g?"All up to date":"Check GPU & PC drivers";
+}
+
+function renderSpecs(P){
+  const d=P.data;
+  if(!d){ $("specWrap").innerHTML=`<div class="down" style="height:70vh"><div>${P.error?`<b>Couldn't read your hardware</b>${esc(P.error)}<div style="margin-top:14px"><button class="btn" id="spRe"><i>↻</i>Try again</button></div>`:`<div class="spin"></div><b>Reading every part in your PC…</b>Takes about 10 seconds.`}</div></div>`;
+    const b=$("spRe"); if(b) b.onclick=()=>{ api("/api/specs/scan",{}); setTimeout(()=>loadPage("specs",true),300); }; return; }
+  const pc=d.pc||{}, os=d.os||{}, b=d.board||{}, ram=d.ram||[];
+  const card=(icon,title,name,rows,extra="")=>`<div class="card c6"><div class="ch"><div class="ni" style="--c:var(--spec)">${icon}</div><h3>${title}</h3></div>${name?`<div class="nm">${esc(name)}</div>`:""}<div class="kv">${rows.filter(r=>r&&r[1]!=null&&r[1]!=="").map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join("")}</div>${extra}</div>`;
+  const cpu=d.cpu.map(c=>card("⚙","Processor (CPU)",c.name,[["Cores / threads",`${c.cores} cores · ${c.threads} threads`],["Base clock",c.mhz?(c.mhz/1000).toFixed(2)+" GHz":null],["Socket",esc(c.socket)],["Cache",[c.l2?`L2 ${(c.l2/1024).toFixed(0)} MB`:"",c.l3?`L3 ${(c.l3/1024).toFixed(0)} MB`:""].filter(Boolean).join(" · ")]])).join("");
+  const gpu=d.gpu.map(g=>card("🎮","Graphics card (GPU)",g.name,[["Video memory",g.vram?GB(g.vram):null],["Made by",esc(g.maker)],["Driver",esc(g.driver)],["Screen",g.res&&g.res.trim()!="x"?`${esc(g.res)}${g.hz?" @ "+g.hz+" Hz":""}`:null]])).join("");
+  const tot=ram.reduce((a,r)=>a+(r.size||0),0), r0=ram[0]||{};
+  const sticks=ram.map(r=>`<div class="stick"><span class="slotbadge">${esc(r.slot||r.bank||"Slot")}</span><div><b>${esc([r.maker,r.part].filter(Boolean).join(" "))||"Memory stick"}</b><div class="faint" style="font-size:12px">${esc([r.type_txt,r.speed?r.speed+" MT/s":null,r.rated&&r.rated!=r.speed?`rated ${r.rated}`:null,r.volts?(r.volts/1000).toFixed(2)+" V":null].filter(Boolean).join(" · "))}</div></div><b>${GB(r.size)}</b></div>`).join("");
+  const ramC=`<div class="card c6"><div class="ch"><div class="ni" style="--c:var(--spec)">🧠</div><h3>Memory (RAM)</h3>${d.ram_slots?`<span class="chip" style="--c:var(--spec)">${ram.length} of ${d.ram_slots} slots used</span>`:""}</div>
+     <div class="nm">${GB(tot)} ${esc(r0.type_txt||"")} ${r0.speed?r0.speed+" MT/s":""}</div>${sticks}
+     ${r0.rated&&r0.speed&&r0.speed<r0.rated?`<div class="note" style="margin:10px 0 0">Your RAM runs at ${r0.speed} but is rated for ${r0.rated}. Turning on XMP/EXPO in the BIOS can give more FPS.</div>`:""}</div>`;
+  const disks=`<div class="card c6"><div class="ch"><div class="ni" style="--c:var(--spec)">💾</div><h3>Storage</h3></div>${d.disks.map(k=>`<div class="stick"><span class="slotbadge">${esc(k.type)}</span><div><b>${esc(k.name)}</b><div class="faint" style="font-size:12px">${esc(k.bus||"")}${k.health?` · Health: <span style="color:${k.health=="Healthy"?"var(--ideal)":"var(--danger)"}">${esc(k.health)}</span>`:""}</div></div><b>${k.size?(k.size/1e9>=1000?(k.size/1e12).toFixed(1)+" TB":Math.round(k.size/1e9)+" GB"):""}</b></div>`).join("")||`<div class="faint">None found</div>`}</div>`;
+  const board=card("🧩","Motherboard",[b.maker,b.model].filter(Boolean).join(" "),[["Revision",esc(b.rev)],["BIOS version",esc(b.bios)],["BIOS date",b.bios_date?day(b.bios_date)+` <span class="faint">${age(b.bios_date)}</span>`:null],["BIOS by",esc(b.bios_maker)]]);
+  const list=(icon,title,items)=>`<div class="card c6"><div class="ch"><div class="ni" style="--c:var(--spec)">${icon}</div><h3>${title}</h3></div>${items.length?items.map(([a,c])=>`<div class="stick" style="grid-template-columns:1fr auto"><b>${esc(a)}</b><span class="faint">${c||""}</span></div>`).join(""):`<div class="faint">None found</div>`}</div>`;
+  const mons=list("🖥","Displays",d.monitors.map(m=>[m.name||"Monitor",esc([m.maker,m.year].filter(Boolean).join(" · "))]));
+  const net=list("📶","Network",d.net.map(n=>[n.name,`${esc(n.kind)}${n.up?` · <span style="color:var(--ideal)">connected${n.speed?" "+esc(n.speed):""}</span>`:""}`]));
+  const audio=list("🔊","Audio",d.audio.map(a=>[a,""]));
+  const tpm=d.tpm||{};
+  const win=card("🪟","Windows",[os.name,os.display].filter(Boolean).join(" "),[["Build",esc(os.build)],["Type",esc(os.arch)],["Installed",os.installed?day(os.installed):null],
+     ["TPM 2.0",d.tpm==null?"–":tpm.present?(tpm.ready?`<span style="color:var(--ideal)">On</span>`:"Present, not ready"):`<span style="color:var(--risky)">Off</span>`],
+     ["Secure Boot",d.secureboot==null?"–":d.secureboot?`<span style="color:var(--ideal)">On</span>`:`<span style="color:var(--risky)">Off</span>`]]);
+  $("specWrap").innerHTML=`<div class="top"><div><h1>My PC</h1><div class="sub">${esc([pc.name,[pc.maker,pc.model].filter(x=>x&&!/system (manufacturer|product name)|to be filled/i.test(x)).join(" ")].filter(Boolean).join(" · "))}${P.ts?` · read ${ago(P.ts)}`:""}</div></div><span class="spacer"></span>
+    <div class="actions"><button class="btn hot" id="spCopy" style="background:linear-gradient(135deg,#e05ad0,#8b6cff)"><i>⧉</i>Copy my specs</button><button class="btn" id="spRe" style="--c:var(--spec)" ${P.scanning?"disabled":""}><i>↻</i>${P.scanning?"Reading…":"Refresh"}</button></div></div>
+   <div class="grid spec">${cpu}${gpu}${board}${ramC}${disks}${mons}${net}${audio}${win}</div>
+   <div class="faint" style="font-size:12px;margin-top:16px">Serial numbers are never read or shown. "Copy my specs" gives you a clean list to paste into Discord, Reddit or a support chat.</div>`;
+  $("spRe").onclick=()=>{ api("/api/specs/scan",{}); toast("Reading your hardware again…"); setTimeout(()=>loadPage("specs",true),300); };
+  $("spCopy").onclick=async()=>{ const t=P.text||""; try{ await navigator.clipboard.writeText(t); }catch(e){ const a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); } toast("Specs copied. Paste them anywhere"); };
+  $("sSpec").textContent=(d.gpu[0]&&d.gpu[0].name||d.cpu[0]&&d.cpu[0].name||"Every part, by name").replace(/^NVIDIA GeForce /,"");
+}
+
 /* ---------- desktop widget (only in the desktop app) */
 async function wState(){ try{ const on=await window.pywebview.api.widget_open(); $("wBtn").classList.toggle("on",!!on); $("wSub").textContent=on?"On your desktop":"Show on desktop"; }catch(e){} }
 window.addEventListener("pywebviewready",()=>{ $("wBtn").style.display="flex"; wState(); setInterval(wState,2000); });
 $("wBtn").onclick=async()=>{ try{ await window.pywebview.api.toggle_widget(); setTimeout(wState,400); }catch(e){} };
 
-show(localStorage.getItem("hub-view")||"ov");
+window.show=show;
+show((["ov","health","shield","boost","drivers","specs"].includes(location.hash.slice(1))&&location.hash.slice(1))||localStorage.getItem("hub-view")||"ov");
 poll(); setInterval(()=>{ if(!UPDATING) poll(); },3000); setInterval(()=>{ if(UPDATING) poll(); },800);
 </script>
 </body>

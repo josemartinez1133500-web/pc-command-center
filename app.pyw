@@ -88,6 +88,26 @@ def startup_lnk():
     return os.path.join(os.environ.get("APPDATA", ""), r"Microsoft\Windows\Start Menu\Programs\Startup", "PC Command Center Widget.lnk")
 
 
+ALERT_HTML = """<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font:13px/1.4 'Segoe UI Variable Text','Segoe UI',system-ui;color:#e9eef6;user-select:none}
+body{background:#10151f;border:1px solid {c};border-radius:14px;display:flex;gap:13px;padding:14px 14px 12px;position:relative}
+.ic{width:38px;height:38px;border-radius:11px;background:{c};display:grid;place-items:center;flex:none;font-size:19px;font-weight:900;color:#fff;box-shadow:0 0 22px {c}}
+b{display:block;font-size:14.5px;margin:1px 22px 3px 0}p{margin:0;color:#aab4c5;font-size:12.5px}
+.row{display:flex;gap:8px;margin-top:9px}
+button{font:inherit;cursor:pointer;border-radius:9px;padding:6px 12px;font-weight:650;font-size:12.5px;border:1px solid #2c3649;background:#171e2d;color:#e9eef6}
+button.p{background:{c};border-color:transparent;color:#fff}
+.x{position:absolute;top:8px;right:8px;border:0;background:none;color:#7c879a;padding:4px 7px;font-size:14px}
+.bar{position:absolute;left:0;bottom:0;height:3px;background:{c};animation:t 12s linear forwards;border-radius:0 0 0 14px}
+@keyframes t{from{width:100%}to{width:0}}
+</style></head><body class="pywebview-drag-region"><div class="ic">!</div><div style="flex:1;min-width:0"><b>{title}</b><p>{body}</p>
+<div class="row"><button class="p" onclick="pywebview.api.alert_open('{view}')">Open PC Health</button><button onclick="pywebview.api.alert_close()">Dismiss</button></div></div>
+<button class="x" onclick="pywebview.api.alert_close()">✕</button><div class="bar"></div></body></html>"""
+
+
+def _esc(t):
+    return str(t).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("'", "&#39;").replace('"', "&quot;")
+
+
 class Api:
     """Called from the pages (window.pywebview.api.*). Underscore names are not exposed."""
 
@@ -97,12 +117,12 @@ class Api:
         self._lock = threading.Lock()
 
     # --- windows
-    def open_main(self):
+    def open_main(self, view=None):
         with self._lock:
             w = self._main
             if w is None:
                 import webview
-                self._main = webview.create_window(TITLE, HUB, js_api=self, width=1600, height=980, min_size=(1100, 700),
+                self._main = webview.create_window(TITLE, HUB + (f"#{view}" if view else ""), js_api=self, width=1600, height=980, min_size=(1100, 700),
                                                    background_color="#07090f", text_select=True)
                 self._main.events.closed += lambda: setattr(self, "_main", None)
                 return True
@@ -141,6 +161,56 @@ class Api:
             w.events.moved += _debounced_save()
             w.events.shown += lambda: threading.Thread(target=_style_widget, daemon=True).start()
             save_wcfg(open=True)
+        return True
+
+    # --- temperature alerts
+    def show_alert(self, a):
+        import webview
+        try:
+            scr = webview.screens[0]
+            sw = scr.width
+        except Exception:
+            sw = 1920
+        html = (ALERT_HTML.replace("{c}", "#dc3c3d" if int(a.get("level", 3)) >= 3 else "#e0a00f")
+                .replace("{title}", _esc(a.get("title", "Temperature alert"))).replace("{body}", _esc(a.get("body", "")))
+                .replace("{view}", "health"))
+        old = getattr(self, "_alert", None)
+        if old:
+            try:
+                old.destroy()
+            except Exception:
+                pass
+        w = webview.create_window("PC Command Center Alert", html=html, js_api=self, width=400, height=138, x=sw - 424, y=24,
+                                  resizable=False, frameless=True, easy_drag=False, on_top=True, focus=False,
+                                  background_color="#10151f")
+        self._alert = w
+        w.events.shown += lambda: threading.Thread(target=_style_alert, daemon=True).start()
+        threading.Timer(12.5, lambda: self._close_alert(w)).start()
+        return True
+
+    def _close_alert(self, w):
+        try:
+            w.destroy()
+        except Exception:
+            pass
+        if getattr(self, "_alert", None) is w:
+            self._alert = None
+
+    def alert_close(self):
+        w = getattr(self, "_alert", None)
+        if w:
+            self._close_alert(w)
+        return True
+
+    def alert_open(self, view="health"):
+        self.alert_close()
+        new = self._main is None
+        self.open_main(view)
+        try:
+            if self._main and not new:
+                self._main.evaluate_js(f"window.show&&show({json.dumps(view)})")
+        except Exception:
+            pass
         return True
 
     def close_widget(self):
@@ -239,18 +309,44 @@ def _style_widget():
         log("style", e)
 
 
+def _style_alert():
+    if not IS_WIN:
+        return
+    time.sleep(0.25)
+    h = _hwnd("PC Command Center Alert")
+    if h:
+        try:
+            pref = ctypes.c_int(2)
+            ctypes.windll.dwmapi.DwmSetWindowAttribute(h, 33, ctypes.byref(pref), 4)
+        except Exception:
+            pass
+
+
 def ipc_server():
     srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     srv.bind(("127.0.0.1", IPC_PORT))
     srv.listen(5)
     while True:
         c, _ = srv.accept()
+        cmd = ""
         try:
-            cmd = c.recv(64).decode(errors="ignore").strip()
+            c.settimeout(2)
+            data = b""
+            while len(data) < 16384:
+                chunk = c.recv(4096)
+                if not chunk:
+                    break
+                data += chunk
+            cmd = data.decode("utf-8", errors="ignore").strip()
+        except Exception:
+            pass
         finally:
             c.close()
         try:
-            (API.open_widget if cmd == "widget" else API.open_main)()
+            if cmd.startswith("alert:"):
+                API.show_alert(json.loads(cmd[6:]))
+            else:
+                (API.open_widget if cmd == "widget" else API.open_main)()
         except Exception as e:
             log("ipc", e)
 
@@ -272,7 +368,14 @@ def browser_fallback():
 
 def main():
     want = "widget" if "--widget" in sys.argv else "main"
-    if tell_running_copy(want):
+    alert = None
+    if "--alert" in sys.argv:
+        try:
+            alert = json.loads(sys.argv[sys.argv.index("--alert") + 1])
+        except Exception:
+            alert = {"title": "Temperature alert", "body": "", "level": 3}
+        want = "alert"
+    if tell_running_copy("alert:" + json.dumps(alert) if alert else want):
         return
     try:
         import webview
@@ -287,7 +390,9 @@ def main():
     threading.Thread(target=ipc_server, daemon=True).start()
 
     up = hub_up()
-    if want == "widget":
+    if want == "alert":
+        API.show_alert(alert)
+    elif want == "widget":
         if not up:
             ensure_hub()
         API.open_widget()

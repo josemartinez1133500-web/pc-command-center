@@ -11,3 +11,4 @@ webdata/
 backup/
 reports/
 *.zip
+hub_settings.json
