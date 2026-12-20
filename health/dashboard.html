@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC Health</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#080b12; --bg2:#0d121c; --card:#111725; --card2:#151c2c; --line:#1f2839; --line2:#2a3549;
+  --text:#e8edf5; --text2:#9aa6b8; --text3:#6b778a;
+  --cpu:#338ced; --gpu:#e76624; --s3:#00a888; --s4:#9887ef;
+  --ideal:#0aac23; --good:#22b8cf; --risky:#fbb315; --danger:#dc3c3d;
+  --accent:#7c5cff; --glow:rgba(124,92,255,.18);
+  --r:18px;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#eef1f6; --bg2:#e6eaf1; --card:#ffffff; --card2:#f6f8fb; --line:#e3e8ef; --line2:#d3dae5;
+  --text:#141a24; --text2:#566275; --text3:#8591a3;
+  --cpu:#257de0; --gpu:#f47230; --s3:#00b894; --s4:#6a4ce2;
+  --glow:rgba(124,92,255,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(900px 500px at 8% -10%,var(--glow),transparent 60%),radial-gradient(700px 420px at 100% 0%,rgba(51,140,237,.10),transparent 60%)}
+a{color:inherit}
+.wrap{max-width:1480px;margin:0 auto;padding:0 22px 60px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;height:64px;padding-bottom:0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:.02em;font-size:15px;white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--cpu));box-shadow:0 4px 18px var(--glow)}
+.nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.nav a{text-decoration:none;color:var(--text2);padding:7px 11px;border-radius:9px;font-size:13px;white-space:nowrap}
+.nav a:hover{background:var(--card2);color:var(--text)}
+.topright{display:flex;align-items:center;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--line2);background:var(--card);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ideal);box-shadow:0 0 0 0 currentColor;animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(10,172,35,.6)}70%{box-shadow:0 0 0 7px rgba(10,172,35,0)}100%{box-shadow:0 0 0 0 rgba(10,172,35,0)}}
+.btn{cursor:pointer;border:1px solid var(--line2);background:var(--card);color:var(--text);border-radius:10px;padding:7px 12px;font:inherit;font-size:13px;font-weight:600}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),#5b7cff);border-color:transparent;color:#fff}
+.btn:disabled{opacity:.55;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--text2);padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
+.seg button.on{background:var(--card2);color:var(--text);font-weight:650}
+
+.banner{margin:16px 0 0;padding:11px 16px;border-radius:12px;border:1px dashed var(--risky);background:color-mix(in srgb,var(--risky) 9%,transparent);color:var(--text);font-size:13px}
+.banner b{color:var(--risky)}
+.gamebar{display:none;margin:16px 0 0;padding:12px 18px;border-radius:14px;align-items:center;gap:16px;flex-wrap:wrap;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 22%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+.gamebar.on{display:flex}
+.gamebar .big{font-size:16px;font-weight:700}
+
+/* layout */
+section{margin-top:26px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 2px 12px}
+.sh h2{margin:0;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--text2);font-weight:700}
+.sh .sub{color:var(--text3);font-size:12px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media (max-width:1180px){.c3{grid-column:span 6}.c4,.c5,.c7,.c8{grid-column:span 12}.c6{grid-column:span 12}}
+@media (max-width:640px){.c3{grid-column:span 12}.wrap{padding:0 12px 40px}.nav{display:none}}
+.card{background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 92%,var(--bg)));border:1px solid var(--line);border-radius:var(--r);padding:18px;position:relative;overflow:hidden;min-width:0}
+.card h3{margin:0 0 2px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card .hint{color:var(--text3);font-size:12px}
+.chead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.k{color:var(--text3);font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:650}
+.v{font-size:22px;font-weight:750;letter-spacing:-.01em}
+.v small{font-size:13px;color:var(--text2);font-weight:600;margin-left:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .v{font-size:18px}
+.muted{color:var(--text2)} .faint{color:var(--text3)}
+
+/* status chip */
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap;
+  background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--text);border:1px solid color-mix(in srgb,var(--c) 50%,transparent)}
+.chip i{font-style:normal;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-size:10px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
+.scoreRing{position:relative;width:170px;height:170px}
+.scoreRing .num{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.scoreRing .num b{font-size:46px;line-height:1;font-weight:800;letter-spacing:-.03em}
+.reasons{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.reasons li{display:flex;gap:8px;align-items:flex-start;color:var(--text2);font-size:13px}
+.thermo{height:14px;border-radius:99px;position:relative;margin:16px 0 8px;
+  background:linear-gradient(90deg,var(--ideal) 0%,var(--good) 35%,var(--risky) 68%,var(--danger) 100%)}
+.thermo .mk{position:absolute;top:-6px;width:26px;height:26px;border-radius:50%;background:var(--card);border:4px solid var(--text);transform:translateX(-50%);transition:left .8s cubic-bezier(.2,.8,.2,1);box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.thermo-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);font-weight:600}
+.verdict{font-size:30px;font-weight:800;letter-spacing:-.02em}
+
+.tile .v{font-size:28px}
+.tile svg{display:block;margin-top:6px}
+
+/* gauges */
+.gwrap{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:center}
+@media (max-width:640px){.gwrap{grid-template-columns:1fr}}
+.gauge{width:220px;height:178px;display:block;margin:0 auto}
+.cores{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:14px}
+.core{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px}
+.core .row{display:flex;justify-content:space-between;align-items:center}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar > span{display:block;height:100%;border-radius:99px;transition:width .6s}
+
+/* charts */
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font-size:12px;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);white-space:nowrap;display:none;z-index:5}
+.tip .t{color:var(--text3);margin-bottom:3px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text2)}
+
+/* fans */
+.fans{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.fan{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center}
+.fan svg{flex:none;width:52px;height:52px}
+.fan .blades{transform-origin:26px 26px;animation:spin linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fan .v{font-size:18px}
+
+/* insights */
+.ins{display:grid;gap:8px}
+.insi{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.insi .ic{width:22px;height:22px;flex:none;border-radius:7px;display:grid;place-items:center;font-size:12px;color:#fff}
+.insi b{display:block;font-size:13px}
+.insi span{color:var(--text2);font-size:12.5px}
+
+/* tables */
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:left;color:var(--text3);font-weight:650;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.t td{padding:9px 10px;border-bottom:1px solid var(--line)}
+table.t tr:last-child td{border-bottom:0}
+table.t tr.hl td{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.legendT td:not(:first-child),.legendT th:not(:first-child){text-align:center}
+.cellc{display:inline-block;padding:3px 10px;border-radius:8px;font-weight:650;background:color-mix(in srgb,var(--c) 15%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.scroll{overflow:auto}
+
+/* volts */
+.vrow{display:grid;grid-template-columns:90px 1fr 70px;gap:10px;align-items:center;padding:6px 0;font-size:13px}
+.vtrack{position:relative;height:8px;border-radius:99px;background:var(--line)}
+.vtrack .ok{position:absolute;top:0;bottom:0;border-radius:99px;background:color-mix(in srgb,var(--ideal) 35%,transparent)}
+.vtrack .pt{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:var(--text);transform:translateX(-50%)}
+
+.heat{display:grid;grid-template-columns:38px repeat(24,1fr);gap:3px;font-size:10px;color:var(--text3)}
+.heat div.cell{aspect-ratio:1.5;border-radius:4px;min-height:12px}
+.events{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
+.events li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.events li time{color:var(--text3);flex:none;width:92px}
+details summary{cursor:pointer;color:var(--text2);font-weight:600}
+input.search{background:var(--card2);border:1px solid var(--line2);border-radius:9px;color:var(--text);padding:7px 10px;font:inherit;width:240px}
+.stack{display:flex;height:16px;border-radius:6px;overflow:hidden;gap:2px;margin:10px 0}
+.stack span{display:block;height:100%}
+footer{margin-top:40px;color:var(--text3);font-size:12px;text-align:center}
+</style>
+<script id="pchub-embed">if(window.top!==window)document.documentElement.classList.add("embedded");</script>
+<style>html.embedded .brand{display:none!important}</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <div class="brand"><div class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>PC HEALTH</div>
+  <nav class="nav">
+    <a href="#overview">Overview</a><a href="#cpu">CPU & GPU</a><a href="#trend">Live temps</a><a href="#cooling">Fans</a>
+    <a href="#gaming">Gaming</a><a href="#memory">RAM & Board</a><a href="#power">Power</a><a href="#network">Network</a>
+    <a href="#week">This week</a><a href="#legend">Legend</a>
+  </nav>
+  <div class="topright">
+    <span class="pill" id="livePill"><span class="dot"></span><span id="liveTxt">Live</span></span>
+    <button class="btn" id="themeBtn" title="Light / dark">◐</button>
+  </div>
+</div></div>
+
+<div class="wrap">
+  <div class="banner" id="demoBanner" style="display:none"><b>DEMO · simulated data.</b> Nothing here is from your PC yet. Run <code>pchealth.py</code> on your PC (see README) and open <code>http://localhost:8777</code> for live readings.</div>
+  <div class="banner" id="setupBanner" style="display:none;border-color:var(--cpu);background:color-mix(in srgb,var(--cpu) 9%,transparent)"><b style="color:var(--cpu)">Temperatures not found yet.</b> Windows doesn't share CPU temps with normal apps. Open <b>LibreHardwareMonitor</b> as administrator → <i>Options → Remote Web Server → Run</i>, keep it running, and this page fills in within seconds. (See README step 2.)</div>
+  <div class="gamebar" id="gamebar">
+    <span style="font-size:22px">🎮</span>
+    <div><div class="k">Gaming session detected</div><div class="big" id="gbGame">—</div></div>
+    <div><div class="k">Playing for</div><div class="big" id="gbTime">—</div></div>
+    <div><div class="k">CPU now / peak</div><div class="big" id="gbCpu">—</div></div>
+    <div><div class="k">GPU now / peak</div><div class="big" id="gbGpu">—</div></div>
+    <div><div class="k">Warm-up vs idle</div><div class="big" id="gbRise">—</div></div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <section id="overview">
+    <div class="sh"><h2>Overview</h2><span class="sub" id="hostLine">—</span></div>
+    <div class="grid">
+      <div class="card c5">
+        <div class="hero">
+          <div class="scoreRing"><svg id="scoreSvg" width="170" height="170" viewBox="0 0 170 170"></svg>
+            <div class="num"><div><b id="scoreNum">–</b><div class="faint" style="font-size:12px;font-weight:650">/ 100</div></div></div></div>
+          <div>
+            <div class="k">Overall health</div>
+            <div class="verdict" id="scoreWord">—</div>
+            <ul class="reasons" id="reasons"></ul>
+          </div>
+        </div>
+      </div>
+      <div class="card c4">
+        <div class="chead"><div><h3>Overall PC temperature</h3><div class="hint">Weighted: CPU 35% · GPU 35% · board 15% · drives 15%</div></div><span id="sysChip"></span></div>
+        <div style="display:flex;align-items:baseline;gap:14px"><div class="v" style="font-size:44px" id="sysTemp">–</div><div class="verdict" id="sysWord" style="font-size:22px">—</div></div>
+        <div class="thermo"><div class="mk" id="sysMk" style="left:0"></div></div>
+        <div class="thermo-lbl"><span>Cool</span><span>Neutral</span><span>Getting hot</span><span>Too hot</span></div>
+        <div class="muted" style="margin-top:12px;font-size:13px" id="sysNote">—</div>
+      </div>
+      <div class="c3" style="display:grid;gap:16px">
+        <div class="card tile"><div class="k">Power draw now</div><div class="v" id="tPower">–</div><div class="hint" id="tPowerSub">—</div><div id="sparkPower"></div></div>
+        <div class="card tile"><div class="k">Ping</div><div class="v" id="tPing">–</div><div class="hint" id="tPingSub">—</div><div id="sparkPing"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CPU / GPU -->
+  <section id="cpu">
+    <div class="sh"><h2>CPU & GPU</h2><span class="sub">Colours follow your chart — the row used depends on how hard each chip is working right now</span></div>
+    <div class="grid">
+      <div class="card c6">
+        <div class="chead"><div><h3><span class="sw" style="background:var(--cpu)"></span>CPU</h3><div class="hint" id="cpuName">—</div></div><span id="cpuChip"></span></div>
+        <div class="gwrap">
+          <svg class="gauge" id="cpuGauge" viewBox="0 0 220 178"></svg>
+          <div class="stats" id="cpuStats"></div>
+        </div>
+        <div class="k" style="margin-top:16px">Per-core temperature & load</div>
+        <div class="cores" id="cpuCores"></div>
+      </div>
+      <div class="card c6">
+        <div class="chead"><div><h3><span class="sw" style="background:var(--gpu)"></span>GPU</h3><div class="hint" id="gpuName">—</div></div><span id="gpuChip"></span></div>
+        <div class="gwrap">
+          <svg class="gauge" id="gpuGauge" viewBox="0 0 220 178"></svg>
+          <div class="stats" id="gpuStats"></div>
+        </div>
+        <div class="k" style="margin-top:16px">GPU core temperatures</div>
+        <div class="cores" id="gpuCores"></div>
+        <div style="margin-top:14px"><div class="row" style="display:flex;justify-content:space-between;font-size:12px"><span class="k">Video memory (VRAM)</span><span id="vramTxt" class="muted">—</span></div>
+          <div class="bar" style="height:10px"><span id="vramBar" style="width:0;background:var(--gpu)"></span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TREND -->
+  <section id="trend">
+    <div class="sh"><h2>Live temperatures</h2>
+      <div style="display:flex;gap:10px;align-items:center"><span class="legend"><span><span class="sw" style="background:var(--cpu)"></span>CPU</span><span><span class="sw" style="background:var(--gpu)"></span>GPU</span><span><span class="sw" style="background:color-mix(in srgb,var(--accent) 30%,transparent)"></span>Gaming</span></span>
+      <div class="seg" id="rangeSeg"><button data-m="10" class="on">10 min</button><button data-m="30">30 min</button><button data-m="60">1 h</button></div></div></div>
+    <div class="grid">
+      <div class="card c8"><div class="chart" id="tempChart"></div><div class="hint" style="margin-top:6px">Dashed lines = Danger limit at full load (CPU 90°C, GPU 95°C). Shaded = time spent gaming.</div></div>
+      <div class="card c4"><h3>Smart checks</h3><div class="hint" style="margin-bottom:10px">Things a normal monitor app won't tell you</div><div class="ins" id="insights"></div></div>
+      <div class="card c6"><h3>Load</h3><div class="hint">How hard CPU and GPU are working (%)</div><div class="chart" id="loadChart" style="margin-top:8px"></div></div>
+      <div class="card c6"><h3>Power</h3><div class="hint">CPU and GPU watts</div><div class="chart" id="powerChart" style="margin-top:8px"></div></div>
+    </div>
+  </section>
+
+  <!-- COOLING -->
+  <section id="cooling">
+    <div class="sh"><h2>Fans & cooling</h2><span class="sub" id="fanSub">—</span></div>
+    <div class="card"><div class="fans" id="fans"></div></div>
+  </section>
+
+  <!-- GAMING -->
+  <section id="gaming">
+    <div class="sh"><h2>Gaming</h2><span class="sub">Sessions start automatically when a known game runs or the GPU stays above 70% for a minute</span></div>
+    <div class="grid">
+      <div class="card c4">
+        <h3>Idle vs gaming (last 7 days)</h3><div class="hint">Average temperature in each state</div>
+        <div class="chart" id="idleGameChart" style="margin-top:10px"></div>
+      </div>
+      <div class="card c8">
+        <h3>Recent sessions</h3><div class="hint">Avg / peak temperature per session</div>
+        <div class="scroll" style="margin-top:8px"><table class="t" id="sessTable"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEMORY / BOARD / STORAGE -->
+  <section id="memory">
+    <div class="sh"><h2>RAM, motherboard & drives</h2></div>
+    <div class="grid">
+      <div class="card c4">
+        <div class="chead"><div><h3>Memory (RAM / DIMMs)</h3><div class="hint" id="ramSub">—</div></div><span id="ramChip"></span></div>
+        <div style="display:flex;align-items:baseline;gap:8px"><div class="v" style="font-size:34px" id="ramPct">–</div><div class="muted" id="ramGb">—</div></div>
+        <div class="bar" style="height:12px"><span id="ramBar" style="width:0;background:var(--s4)"></span></div>
+        <div class="k" style="margin-top:16px">DIMM temperatures</div>
+        <div id="dimms"></div>
+        <div class="hint" style="margin-top:8px">RAM is happy under 50°C, should stay under 60°C. Page file use: <b id="swap">–</b></div>
+      </div>
+      <div class="card c4">
+        <div class="chead"><div><h3>Motherboard</h3><div class="hint" id="boardName">—</div></div><span id="boardChip"></span></div>
+        <div id="boardTemps"></div>
+        <div class="k" style="margin-top:14px">Power rails (ATX allows ±5%)</div>
+        <div id="volts"></div>
+      </div>
+      <div class="card c4">
+        <div class="chead"><div><h3>Drives</h3><div class="hint">Space, temperature, SSD life</div></div><span id="diskChip"></span></div>
+        <div id="disks"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- POWER -->
+  <section id="power">
+    <div class="sh"><h2>Power supply</h2></div>
+    <div class="grid">
+      <div class="card c7">
+        <div class="chead"><div><h3>PSU load</h3><div class="hint" id="psuName">—</div></div><span id="psuChip"></span></div>
+        <div style="display:flex;align-items:baseline;gap:10px"><div class="v" style="font-size:40px" id="psuW">–</div><div class="muted" id="psuOf">—</div></div>
+        <div style="position:relative;margin-top:10px">
+          <div class="bar" style="height:14px;position:relative"><span id="psuBar" style="width:0;background:linear-gradient(90deg,var(--ideal),var(--risky))"></span></div>
+          <div style="position:absolute;top:-4px;height:22px;border:1.5px dashed var(--text3);border-radius:6px;left:30%;width:40%" title="Efficiency sweet spot 30–70%"></div>
+        </div>
+        <div class="thermo-lbl" style="margin-top:6px"><span>0%</span><span>sweet spot 30–70%</span><span>100%</span></div>
+        <div class="k" style="margin-top:16px">Where the watts go</div>
+        <div class="stack" id="pwStack"></div>
+        <div class="legend" id="pwLegend"></div>
+      </div>
+      <div class="card c5">
+        <h3>PSU details</h3><div class="hint" id="psuHint">—</div>
+        <div class="stats" id="psuStats" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NETWORK -->
+  <section id="network">
+    <div class="sh"><h2>Network</h2><span class="sub" id="netSub">—</span></div>
+    <div class="grid">
+      <div class="card c4">
+        <div class="chead"><div><h3>Latency</h3><div class="hint" id="pingTarget">—</div></div><span id="pingChip"></span></div>
+        <div class="stats" id="netStats"></div>
+        <div class="chart" id="pingChart" style="margin-top:12px"></div>
+      </div>
+      <div class="card c4">
+        <h3>Live traffic</h3><div class="hint">What your PC is downloading / uploading right now (Mbps)</div>
+        <div class="stats" style="margin-top:10px" id="trafStats"></div>
+        <div class="chart" id="trafChart" style="margin-top:12px"></div>
+      </div>
+      <div class="card c4">
+        <h3>Internet speed test</h3><div class="hint">Max speed of your connection (Cloudflare)</div>
+        <div class="stats" style="margin-top:12px" id="speedStats"></div>
+        <button class="btn primary" id="speedBtn" style="margin-top:14px;width:100%">Run speed test</button>
+        <div class="hint" id="speedHint" style="margin-top:8px">Takes about 20 seconds. Pauses nothing — avoid running it mid-match.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WEEK -->
+  <section id="week">
+    <div class="sh"><h2>This week</h2><span class="sub" id="weekSub">—</span></div>
+    <div class="grid">
+      <div class="card c7">
+        <h3>Daily peak temperatures</h3><div class="hint">Hottest reading each day</div>
+        <div class="legend" style="margin-top:6px"><span><span class="sw" style="background:var(--cpu)"></span>CPU peak</span><span><span class="sw" style="background:var(--gpu)"></span>GPU peak</span></div>
+        <div class="chart" id="weekChart" style="margin-top:8px"></div>
+      </div>
+      <div class="card c5">
+        <h3>Time in each zone</h3><div class="hint">Share of the week by your chart's ratings</div>
+        <div id="zones" style="margin-top:10px"></div>
+        <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="btn primary" id="reportBtn">Build weekly report now</button>
+          <span class="hint" id="reportHint">—</span>
+        </div>
+      </div>
+      <div class="card c12">
+        <h3>When does your PC run hot?</h3><div class="hint">Average CPU temperature by day and hour (last 7 days) — darker = hotter</div>
+        <div class="heat" id="heat" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEGEND -->
+  <section id="legend">
+    <div class="sh"><h2>Temperature legend</h2><span class="sub">Your chart. The highlighted row is the one being used right now.</span></div>
+    <div class="grid">
+      <div class="card c8 scroll">
+        <table class="t legendT" id="legendTable"></table>
+        <div class="hint" style="margin-top:10px">Load state: <b>Idle</b> = under 20% use (desktop, browsing) · <b>Low load</b> = 20–65% (light games, video) · <b>Max load</b> = over 65% (heavy gaming, rendering). Change these in <code>config.json</code>.</div>
+      </div>
+      <div class="card c4">
+        <h3>Event log</h3><div class="hint">Warnings and gaming sessions</div>
+        <ul class="events" id="events" style="margin-top:8px"></ul>
+      </div>
+      <div class="card c12" id="sensorCard" style="display:none">
+        <details><summary>All sensors (raw readings from LibreHardwareMonitor)</summary>
+          <div style="margin:12px 0"><input class="search" id="sensorSearch" placeholder="Filter sensors…"></div>
+          <div class="scroll" style="max-height:420px"><table class="t" id="sensorTable"></table></div>
+        </details>
+      </div>
+    </div>
+  </section>
+  <footer>PC Health · readings every 2 seconds · history kept 90 days on your PC (pchealth.db) · nothing leaves your computer except ping & speed tests</footer>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<script>
+/* ======================================================= helpers */
+const $ = id => document.getElementById(id);
+const LEVELS = ["Ideal","Good","Risky","Danger"];
+const LVC = ["var(--ideal)","var(--good)","var(--risky)","var(--danger)"];
+const LVI = ["✓","●","▲","✕"];
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const f0 = (v,u="") => v==null||isNaN(v) ? "–" : Math.round(v)+u;
+const f1 = (v,u="") => v==null||isNaN(v) ? "–" : (+v).toFixed(1)+u;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const avg = xs => { xs=xs.filter(x=>x!=null&&!isNaN(x)); return xs.length? xs.reduce((a,b)=>a+b,0)/xs.length : null; };
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const chip = (lvl,label) => lvl==null ? `<span class="chip" style="--c:var(--text3)"><i>?</i>No sensor</span>`
+  : `<span class="chip" style="--c:${LVC[lvl]}"><i>${LVI[lvl]}</i>${label||LEVELS[lvl]}</span>`;
+const dur = s => { s=Math.max(0,s|0); const h=s/3600|0, m=(s%3600)/60|0; return h? `${h}h ${String(m).padStart(2,"0")}m` : `${m}m ${String(s%60).padStart(2,"0")}s`; };
+const hhmm = ts => new Date(ts*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+
+let CFG = null, DEMO = false, NOW = null, HIST = [], WEEK = null, RANGE = 10;
+
+function loadState(load){ const ls=CFG.thresholds.load_state; if(load==null||load<ls.idle_below) return "idle"; return load<ls.low_below?"low":"max"; }
+function level(kind,t,load){ if(t==null) return null; const [a,b,c]=CFG.thresholds[kind][loadState(load)]; return t<a?0:t<b?1:t<c?2:3; }
+function genLevel(t, lims){ if(t==null) return null; return t<lims[0]?0:t<lims[1]?1:t<lims[2]?2:3; }
+const STATE_TXT={idle:"Idle",low:"Low load",max:"Max load"};
+
+/* ======================================================= demo simulator (used only when the local server isn't running) */
+const Sim = (()=>{
+  const t0 = Date.now()/1000 - 200; let ct=44, gt=40;
+  const g=s=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)*s;};
+  const phase = t => { const c=(t-t0)%300; return (c>90&&c<270) ? "Cyberpunk2077" : null; };
+  let sess=null;
+  function snap(t){
+    const game=phase(t), G=!!game;
+    const cl=Math.max(1,(G?46:6)+g(G?6:2)), gl=Math.min(100,Math.max(0,(G?97:3)+g(G?2:1.5)));
+    ct += ((G?74:43)-ct)*0.08 + g(0.6); gt += ((G?71:39)-gt)*0.06 + g(0.4);
+    const cores=[...Array(8)].map((_,i)=>{const ld=clamp(cl+g(18)+(G&&(i==0||i==3)?25:0),0,100); return {name:`Core #${i+1}`,temp:+(ct-4+ld*.06+g(1)).toFixed(1),load:+ld.toFixed(1),clock:Math.round((G?4850:3600)+g(120))};});
+    const cf=0.35+(ct-40)/60, gfan=Math.max(0,(G?62:0)+g(2));
+    const cpu={name:"AMD Ryzen 7 7800X3D (simulated)",temp:+ct.toFixed(1),load:+cl.toFixed(1),clock_mhz:avg(cores.map(c=>c.clock)),power_w:+((G?78:28)+g(4)).toFixed(1),cores,voltage:1.18+g(.02),threads:16,tjmax:95};
+    const gpu={name:"NVIDIA GeForce RTX 4070 Ti SUPER (simulated)",temp:+gt.toFixed(1),hotspot:+(gt+(G?12:7)+g(.6)).toFixed(1),mem_temp:+(gt+(G?8:4)+g(.5)).toFixed(1),load:+gl.toFixed(1),clock_mhz:Math.round((G?2745:210)+g(25)),mem_clock_mhz:G?10501:405,power_w:+((G?262:14)+g(G?9:1)).toFixed(1),vram_used_mb:Math.round((G?10800:1500)+g(150)),vram_total_mb:16376,fan_pct:Math.round(gfan)};
+    const fans=[["CPU Fan",600+cf*1300,2000,"board"],["Pump",2600,3000,"board"],["Front Intake 1",650+cf*700,1600,"board"],["Front Intake 2",648+cf*700,1600,"board"],["Rear Exhaust",700+cf*650,1600,"board"],["GPU Fan 1",G?gfan*31:0,3100,"gpu"],["GPU Fan 2",G?gfan*31:0,3100,"gpu"]]
+      .map(([name,r,mx,w])=>({name,rpm:r?Math.round(r+g(12)):0,max_rpm:mx,where:w}));
+    const board={name:"ASUS ROG STRIX B650E-F (simulated)",temps:[["Motherboard",33+(G?5:0)],["Chipset",49+(G?3:0)],["VRM MOS",41+(G?14:0)],["System 2",30+(G?3:0)]].map(([n,v])=>({name:n,temp:+(v+g(.3)).toFixed(1)})),
+      volts:[{name:"+12V",value:12.1-(G?.08:0)+g(.01),nominal:12},{name:"+5V",value:5.04+g(.005),nominal:5},{name:"+3.3V",value:3.34+g(.004),nominal:3.3},{name:"CPU VCore",value:1.18+g(.02),nominal:null},{name:"DRAM",value:1.35+g(.003),nominal:null}]};
+    const used=(G?21.4:11.2)+g(.2);
+    const ram={used_gb:used,total_gb:32,pct:used/32*100,swap_pct:3,speed_mhz:6000,dimms:[{name:"DIMM A2",temp:+(39+(G?6:0)+g(.3)).toFixed(1)},{name:"DIMM B2",temp:+(40+(G?6:0)+g(.3)).toFixed(1)}]};
+    const psu={name:"Corsair RM850x (simulated)",temp:+(36+(G?9:0)+g(.3)).toFixed(1),power_w:Math.round((G?418:96)+g(8)),efficiency:G?91.4:86,fan_rpm:G?620:0,rated_w:850};
+    psu.est_power_w=Math.round(cpu.power_w+gpu.power_w+60);
+    const pg=G?18:14;
+    const net={ping_ms:+Math.max(5,pg+g(3)).toFixed(1),ping_avg:pg,jitter_ms:+(Math.abs(g(1.5))+1).toFixed(1),loss_pct:0,down_mbps:+Math.max(0,(G?2.4:.4)+g(.4)).toFixed(2),up_mbps:+Math.max(0,(G?.6:.1)+g(.1)).toFixed(2),target:"1.1.1.1",speedtest:{ts:t-3600,down:942.3,up:41.8},speedtest_running:false};
+    const s={ts:t,host:"GAMING-RIG (demo)",os:"Windows 11",uptime_s:3*3600+(t-t0),source:"demo",cpu,gpu,fans,board,ram,psu,net,
+      disks:[{name:"C:\\",used_pct:61,total_gb:1863,free_gb:726.6},{name:"D:\\",used_pct:78.4,total_gb:3726,free_gb:804.8}],
+      smart:[{name:"Samsung 990 PRO 2TB",temp:+(44+(G?6:0)+g(.4)).toFixed(1),life:97},{name:"WD Black SN850X 4TB",temp:+(41+(G?3:0)+g(.4)).toFixed(1),life:99}]};
+    if(G && !sess) sess={game,start:t,cpu:[],gpu:[]}; if(!G) sess=null;
+    if(sess){sess.cpu.push(ct);sess.gpu.push(gt);}
+    s.gaming={active:!!sess,game:sess&&sess.game,since:sess&&sess.start,cpu_max:sess&&Math.max(...sess.cpu),gpu_max:sess&&Math.max(...sess.gpu),cpu_avg:sess&&avg(sess.cpu),gpu_avg:sess&&avg(sess.gpu)};
+    s.cpu_level=level("cpu",cpu.temp,cpu.load); s.gpu_level=level("gpu",gpu.temp,gpu.load);
+    s.cpu_state=loadState(cpu.load); s.gpu_state=loadState(gpu.load);
+    const head=95-cpu.temp, gap=gpu.hotspot-gpu.temp, pct=psu.power_w/850*100;
+    s.insights=[{k:"CPU thermal headroom",v:`${head.toFixed(0)}°C before throttling`,lvl:head<5?"bad":head<12?"warn":"ok"},
+      {k:"GPU hotspot gap",v:`${gap.toFixed(0)}°C - ${gap>20?"check paste / mounting":"healthy contact"}`,lvl:gap>25?"bad":gap>20?"warn":"ok"}];
+    if(G) s.insights.push({k:"Bottleneck",v:"GPU-bound (normal - your GPU is fully used)",lvl:"ok"});
+    s.insights.push({k:"PSU load",v:`${pct.toFixed(0)}% of 850 W${pct>=30&&pct<=70?" (sweet spot)":""}`,lvl:"ok"},{k:"Power rails",v:"All within ATX ±5%",lvl:"ok"});
+    const pen=[0,3,15,35]; s.score=100-(pen[s.cpu_level]||0)-(pen[s.gpu_level]||0);
+    s.score_reasons=[s.cpu_level,s.gpu_level].map((l,i)=>l?`${i?"GPU":"CPU"} temperature is ${LEVELS[l]} for ${i?s.gpu_state:s.cpu_state} load (-${pen[l]})`:null).filter(Boolean);
+    return s;
+  }
+  const slim = s => ({ts:s.ts,cpu:s.cpu.temp,gpu:s.gpu.temp,hot:s.gpu.hotspot,cl:s.cpu.load,gl:s.gpu.load,cp:s.cpu.power_w,gp:s.gpu.power_w,ram:s.ram.pct,ping:s.net.ping_ms,down:s.net.down_mbps,up:s.net.up_mbps,game:s.gaming.game});
+  function history(){ const out=[]; const now=Date.now()/1000; for(let t=now-3600;t<now;t+=2){ out.push(slim(snap(t))); } return out; }
+  function week(){
+    const r=(a,b)=>a+Math.random()*(b-a); const days=[], heat=[]; const now=new Date();
+    for(let i=6;i>=0;i--){ const d=new Date(now-i*864e5); days.push({date:d.toISOString().slice(0,10),cpu_avg:r(46,52),cpu_max:r(78,84),gpu_avg:r(44,50),gpu_max:r(72,79),ping_avg:r(14,19),game_min:r(40,200)});
+      for(let h=0;h<24;h++){ const gm=h>=18&&h<=22; heat.push([(d.getDay()+6)%7,h, h<9?null: gm&&Math.random()<.75? r(68,75): r(41,47)]); } }
+    const games=["Cyberpunk2077","cs2","Fortnite","Valorant","Cyberpunk2077","cs2"];
+    const sessions=games.map((g,i)=>{const st=now/1000-(i+0.3)*86400-r(0,3600); const len=r(40,180)*60; return {start:st,end:st+len,game:g,cpu_avg:r(70,75),cpu_max:r(78,84),gpu_avg:r(67,72),gpu_max:r(73,79),ping_avg:r(15,22),power_avg:r(330,420)};});
+    return {days,heat,sessions,bands:{cpu:[3200,1800,120,0],gpu:[4100,950,40,0]},gaming_avg:{cpu:73.4,gpu:70.6},idle_avg:{cpu:43.8,gpu:39.9},start:now/1000-7*86400,end:now/1000};
+  }
+  const events=()=>{const n=Date.now()/1000;return [{ts:n-600,level:"info",msg:"Gaming session ended: Cyberpunk2077 (3 min)"},{ts:n-86400*2,level:"warn",msg:"CPU Risky: 84°C at low load"},{ts:n-86400*2-3600,level:"info",msg:"Weekly report saved: weekly-demo.html"}];};
+  return {snap,history,week,slim,events};
+})();
+
+/* ======================================================= data layer */
+async function api(path, opts){ const r=await fetch(path,opts); if(!r.ok) throw new Error(r.status); return r.json(); }
+const DEFAULT_CFG={thresholds:{cpu:{idle:[50,65,75],low:[70,80,85],max:[80,85,90]},gpu:{idle:[55,65,80],low:[75,85,90],max:[85,90,95]},load_state:{idle_below:20,low_below:65}},
+  pc:{psu_rated_watts:850,cpu_tjmax:95,electricity_price_per_kwh:.17,currency:"$"},demo:true,report_day:"sunday",report_hour:18};
+
+async function boot(){
+  try { CFG = await api("/api/config"); DEMO = !!CFG.demo; }
+  catch(e){ CFG = DEFAULT_CFG; DEMO = "sim"; }
+  if(DEMO) $("demoBanner").style.display="block";
+  if(DEMO==="sim"){ HIST=Sim.history(); NOW=Sim.snap(Date.now()/1000); WEEK=Sim.week(); renderEvents(Sim.events()); }
+  else { HIST = await api("/api/history?minutes=60").catch(()=>[]); WEEK = await api("/api/week").catch(()=>null); loadEvents(); }
+  renderLegend(); renderWeek(); tick();
+  setInterval(tick, 2000);
+  if(DEMO!=="sim"){ setInterval(async()=>{WEEK=await api("/api/week").catch(()=>WEEK);renderWeek();},300000); setInterval(loadEvents,10000); }
+}
+async function tick(){
+  try{
+    if(DEMO==="sim"){ NOW=Sim.snap(Date.now()/1000); HIST.push(Sim.slim(NOW)); }
+    else { NOW=await api("/api/now"); if(NOW && NOW.ts && (!HIST.length || NOW.ts>HIST[HIST.length-1].ts)) HIST.push(slimNow(NOW)); }
+    if(HIST.length>1800) HIST.splice(0,HIST.length-1800);
+    $("liveTxt").textContent = DEMO ? "Demo" : "Live"; $("livePill").style.opacity=1;
+    render();
+  }catch(e){ $("liveTxt").textContent="Reconnecting…"; $("livePill").style.opacity=.6; }
+}
+function slimNow(s){ return {ts:s.ts,cpu:s.cpu.temp,gpu:s.gpu.temp,hot:s.gpu.hotspot,cl:s.cpu.load,gl:s.gpu.load,cp:s.cpu.power_w,gp:s.gpu.power_w,ram:s.ram.pct,ping:s.net.ping_ms,down:s.net.down_mbps,up:s.net.up_mbps,game:s.gaming&&s.gaming.game}; }
+async function loadEvents(){ renderEvents(await api("/api/events").catch(()=>[])); }
+
+/* ======================================================= SVG primitives */
+const NS="http://www.w3.org/2000/svg";
+function pol(cx,cy,r,a){ a=a*Math.PI/180; return [cx+r*Math.cos(a), cy+r*Math.sin(a)]; }
+function arc(cx,cy,r,a1,a2){ const [x1,y1]=pol(cx,cy,r,a1),[x2,y2]=pol(cx,cy,r,a2); return `M${x1.toFixed(2)} ${y1.toFixed(2)} A${r} ${r} 0 ${a2-a1>180?1:0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`; }
+
+function gauge(svg, temp, kind, load){
+  const lims=CFG.thresholds[kind][loadState(load)], MIN=20, MAX=105, A0=150, SW=240, cx=110, cy=104, R=82;
+  const ang=v=>A0+SW*(clamp(v,MIN,MAX)-MIN)/(MAX-MIN);
+  const edges=[MIN,...lims,MAX]; const lv=level(kind,temp,load);
+  let h="";
+  for(let i=0;i<4;i++){ h+=`<path d="${arc(cx,cy,R,ang(edges[i])+(i?1.2:0),ang(edges[i+1])-(i<3?1.2:0))}" stroke="${LVC[i]}" stroke-width="10" fill="none" opacity="${lv===i?0.95:0.28}" stroke-linecap="butt"/>`; }
+  for(let i=1;i<4;i++){ const [x,y]=pol(cx,cy,R+17,ang(edges[i])); h+=`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" fill="${css('--text3')}">${edges[i]}°</text>`; }
+  if(temp!=null){
+    const a=ang(temp), [px,py]=pol(cx,cy,R,a), [ix,iy]=pol(cx,cy,R-24,a);
+    h+=`<path d="${arc(cx,cy,R-20,A0,Math.max(A0+.5,a))}" stroke="${LVC[lv]}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".9"/>`;
+    h+=`<circle cx="${px}" cy="${py}" r="9" fill="${css('--card')}" stroke="${LVC[lv]}" stroke-width="4"/>`;
+  }
+  h+=`<text x="${cx}" y="${cy+6}" text-anchor="middle" font-size="44" font-weight="800" fill="${css('--text')}" letter-spacing="-1">${temp==null?"–":Math.round(temp)}<tspan font-size="20" fill="${css('--text2')}" dy="-16">°C</tspan></text>`;
+  h+=`<text x="${cx}" y="${cy+70}" text-anchor="middle" font-size="12" fill="${css('--text2')}" font-weight="600">${STATE_TXT[loadState(load)]} · ${f0(load,"%")} used</text>`;
+  svg.innerHTML=h;
+}
+
+function ring(svg, val, color){
+  const r=72,c=2*Math.PI*r, p=clamp(val||0,0,100)/100;
+  svg.innerHTML=`<circle cx="85" cy="85" r="${r}" fill="none" stroke="${css('--line')}" stroke-width="13"/>
+   <circle cx="85" cy="85" r="${r}" fill="none" stroke="${color}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 85 85)" style="transition:stroke-dasharray .8s"/>`;
+}
+
+function spark(el, data, key, color, h=38){
+  const w=el.clientWidth||200; const vs=data.map(d=>d[key]).filter(v=>v!=null);
+  if(vs.length<2){el.innerHTML="";return;}
+  const mn=Math.min(...vs), mx=Math.max(...vs), rg=(mx-mn)||1;
+  const pts=data.filter(d=>d[key]!=null).map((d,i,a)=>[i/(a.length-1)*w, h-3-(d[key]-mn)/rg*(h-6)]);
+  const p=pts.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join("");
+  el.innerHTML=`<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path d="${p} L${w} ${h} L0 ${h}Z" fill="${color}" opacity=".12"/><path d="${p}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+/* line chart with crosshair tooltip */
+function lineChart(el, data, o){
+  const W=el.clientWidth||600, H=o.h||220, P={l:36,r:o.endLabels?48:10,t:10,b:22};
+  const iw=W-P.l-P.r, ih=H-P.t-P.b;
+  if(!data.length){ el.innerHTML=`<div class="hint" style="height:${H}px;display:grid;place-items:center">Collecting data…</div>`; return; }
+  const t0=data[0].ts, t1=data[data.length-1].ts||t0+1;
+  let ymin=o.ymin, ymax=o.ymax;
+  if(ymax==null){ ymax=Math.max(1,...data.flatMap(d=>o.series.map(s=>d[s.key]||0)))*1.15; }
+  const X=t=>P.l+(t-t0)/Math.max(1,t1-t0)*iw, Y=v=>P.t+ih-(clamp(v,ymin,ymax)-ymin)/(ymax-ymin)*ih;
+  let h=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+  // gaming shading
+  if(o.shade){ let st=null; data.forEach((d,i)=>{ if(d.game&&st==null) st=d.ts; if((!d.game||i==data.length-1)&&st!=null){ h+=`<rect x="${X(st)}" y="${P.t}" width="${Math.max(1,X(d.ts)-X(st))}" height="${ih}" fill="${css('--accent')}" opacity=".13" rx="4"/>`; st=null; } }); }
+  const ticks=o.ticks||5;
+  for(let i=0;i<=ticks;i++){ const v=ymin+(ymax-ymin)*i/ticks, y=Y(v); h+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="${css('--line')}"/><text x="${P.l-6}" y="${y+4}" text-anchor="end" font-size="10" fill="${css('--text3')}">${Math.round(v)}${o.unit||""}</text>`; }
+  (o.refs||[]).forEach(r=>{ const y=Y(r.y); h+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="${r.color}" stroke-dasharray="5 5" stroke-width="1.5" opacity=".75"/><text x="${P.l+4}" y="${y-4}" font-size="10" fill="${css('--text2')}">${r.label}</text>`; });
+  const nt=Math.min(6,Math.floor(iw/90));
+  for(let i=0;i<=nt;i++){ const t=t0+(t1-t0)*i/nt; h+=`<text x="${X(t)}" y="${H-5}" text-anchor="${i==0?"start":i==nt?"end":"middle"}" font-size="10" fill="${css('--text3')}">${hhmm(t)}</text>`; }
+  o.series.forEach(s=>{
+    let p="",pen=false; data.forEach(d=>{ const v=d[s.key]; if(v==null){pen=false;return;} p+=(pen?"L":"M")+X(d.ts).toFixed(1)+" "+Y(v).toFixed(1); pen=true; });
+    if(!p) return;
+    if(o.area) h+=`<path d="${p} L${X(t1)} ${P.t+ih} L${X(t0)} ${P.t+ih}Z" fill="${s.color}" opacity=".10"/>`;
+    h+=`<path d="${p}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round"/>`;
+    const last=[...data].reverse().find(d=>d[s.key]!=null);
+    if(last){ h+=`<circle cx="${X(last.ts)}" cy="${Y(last[s.key])}" r="4" fill="${s.color}" stroke="${css('--card')}" stroke-width="2"/>`;
+      if(o.endLabels) h+=`<text x="${X(last.ts)+8}" y="${Y(last[s.key])+4}" font-size="11" font-weight="700" fill="${css('--text')}">${s.label} ${f0(last[s.key],o.unit)}</text>`; }
+  });
+  h+=`<line class="xh" x1="0" x2="0" y1="${P.t}" y2="${P.t+ih}" stroke="${css('--text3')}" stroke-width="1" style="display:none"/><g class="xd"></g></svg>`;
+  el.innerHTML=h;
+  el._c={data,o,X,Y,P,W,ih};
+  if(!el._bound){ el._bound=true;
+    el.addEventListener("mousemove",e=>{ const c=el._c; if(!c) return; const r=el.getBoundingClientRect(), mx=e.clientX-r.left;
+      let best=null,bd=1e9; c.data.forEach(d=>{const dd=Math.abs(c.X(d.ts)-mx); if(dd<bd){bd=dd;best=d;}}); if(!best) return;
+      const x=c.X(best.ts), xh=el.querySelector(".xh"), xd=el.querySelector(".xd"); xh.setAttribute("x1",x);xh.setAttribute("x2",x);xh.style.display="";
+      xd.innerHTML=c.o.series.map(s=>best[s.key]==null?"":`<circle cx="${x}" cy="${c.Y(best[s.key])}" r="4.5" fill="${s.color}" stroke="${css('--card')}" stroke-width="2"/>`).join("");
+      const tip=$("tip"); tip.innerHTML=`<div class="t">${new Date(best.ts*1000).toLocaleTimeString()}${best.game?" · 🎮 "+esc(best.game):""}</div>`+c.o.series.map(s=>`<div><span class="sw" style="background:${s.color}"></span>${s.label} <b>${f1(best[s.key],c.o.unit)}</b></div>`).join("");
+      tip.style.display="block"; const tw=tip.offsetWidth; tip.style.left=(e.pageX+(e.pageX+tw+20>innerWidth?-tw-14:14))+"px"; tip.style.top=(e.pageY-10)+"px"; });
+    el.addEventListener("mouseleave",()=>{ $("tip").style.display="none"; const xh=el.querySelector(".xh"); if(xh) xh.style.display="none"; const xd=el.querySelector(".xd"); if(xd) xd.innerHTML=""; });
+  }
+}
+function hoverTip(el){ el.addEventListener("mousemove",e=>{const t=e.target.closest("[data-tip]"); const tip=$("tip"); if(!t){tip.style.display="none";return;} tip.innerHTML=t.dataset.tip; tip.style.display="block"; const tw=tip.offsetWidth; tip.style.left=(e.pageX+(e.pageX+tw+20>innerWidth?-tw-14:14))+"px"; tip.style.top=(e.pageY-10)+"px";}); el.addEventListener("mouseleave",()=>$("tip").style.display="none"); }
+
+/* ======================================================= render */
+function stat(k,v,sub){ return `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div>${sub?`<div class="hint">${sub}</div>`:""}</div>`; }
+function tempRow(name,t,lims,extra=""){ const lv=genLevel(t,lims); const c=lv==null?"var(--text3)":LVC[lv];
+  return `<div class="core"><div class="row"><span>${esc(name)}</span><b>${f1(t,"°C")}</b></div><div class="bar"><span style="width:${clamp(((t||0)-20)/80*100,0,100)}%;background:${c}"></span></div>${extra}</div>`; }
+
+function render(){
+  const s=NOW; if(!s||!s.cpu) return;
+  const cpu=s.cpu, gpu=s.gpu, gm=s.gaming||{};
+  const view=HIST.filter(d=>d.ts>=s.ts-RANGE*60);
+  const lhmOn = /LibreHardwareMonitor/.test(s.source||"");
+  $("setupBanner").style.display = (!DEMO && cpu.temp==null) ? "block" : "none";
+  if(!DEMO && cpu.temp==null) $("setupBanner").innerHTML = lhmOn
+    ? `<b style="color:var(--cpu)">LibreHardwareMonitor is connected, but it can't read your CPU yet.</b> Open it from the tray (near the clock). If it offers to install the <b>PawnIO</b> driver, click Yes, then restart your PC. Newer versions need this driver to read CPU temperatures.`
+    : `<b style="color:var(--cpu)">Temperatures not connected yet: the dashboard can't reach LibreHardwareMonitor.</b> Open it from the tray (near the clock; click ^ if hidden) and tick <i>Options → Remote Web Server → Run</i>. To check, open <code>http://localhost:8085</code> in Chrome: you should see a list of sensors.`;
+  $("hostLine").textContent=`${s.host} · ${s.os} · up ${dur(s.uptime_s)} · source: ${s.source}`;
+
+  // score
+  const sc=s.score??null, scLv= sc==null?null: sc>=90?0: sc>=75?1: sc>=55?2:3;
+  ring($("scoreSvg"), sc, scLv==null?css('--text3'):css(["--ideal","--good","--risky","--danger"][scLv]));
+  $("scoreNum").textContent=sc??"–";
+  $("scoreWord").textContent= sc==null?"—": ["Excellent","Healthy","Needs attention","At risk"][scLv];
+  $("reasons").innerHTML=(s.score_reasons&&s.score_reasons.length? s.score_reasons.map(r=>`<li><span style="color:var(--risky)">▲</span>${esc(r)}</li>`).join("")
+    : cpu.temp==null ? `<li><span style="color:var(--cpu)">i</span>Score is based on what's readable so far — temperatures aren't connected yet.</li>`
+    : `<li><span style="color:var(--ideal)">✓</span>No problems found. Temps, fans, voltages and drives all look normal.</li>`)
+    + `<li><span class="faint">◷</span>CPU ${STATE_TXT[s.cpu_state]?.toLowerCase()} · GPU ${STATE_TXT[s.gpu_state]?.toLowerCase()}</li>`;
+
+  // overall temperature
+  const bt=avg((s.board.temps||[]).slice(0,2).map(t=>t.temp)), dt=avg((s.smart||[]).map(d=>d.temp));
+  const parts=[[cpu.temp,.35],[gpu.temp,.35],[bt,.15],[dt,.15]].filter(p=>p[0]!=null);
+  const sys=parts.length? parts.reduce((a,p)=>a+p[0]*p[1],0)/parts.reduce((a,p)=>a+p[1],0) : null;
+  const worst=Math.max(s.cpu_level??-1, s.gpu_level??-1);
+  const words=["Cool","Neutral","Getting hot","Too hot"];
+  $("sysTemp").innerHTML=sys==null?"–":`${Math.round(sys)}<small>°C</small>`;
+  $("sysWord").textContent= worst<0?"—":words[worst]; $("sysWord").style.color= worst<0?"":LVC[worst];
+  $("sysChip").innerHTML= worst<0?"":chip(worst, words[worst]);
+  $("sysMk").style.left= worst<0?"0%": (worst*25 + 12.5)+"%"; $("sysMk").style.borderColor= worst<0?"":LVC[worst];
+  const comps=[["CPU",cpu.temp],["GPU",gpu.temp],["GPU hotspot",gpu.hotspot],...(s.board.temps||[]).map(t=>[t.name,t.temp]),...(s.smart||[]).map(d=>[d.name,d.temp])].filter(c=>c[1]!=null).sort((a,b)=>b[1]-a[1]);
+  $("sysNote").innerHTML= comps.length? `Hottest part right now: <b>${esc(comps[0][0])}</b> at ${f0(comps[0][1],"°C")}. `+ (worst<=1? "Your PC is in a safe range.": worst==2? "Running warm — check airflow if this lasts.":"Too hot — close heavy apps and check your fans now.") : "Waiting for sensors…";
+
+  // tiles
+  const pw=s.psu.power_w||s.psu.est_power_w, price=CFG.pc.electricity_price_per_kwh||0, cur=CFG.pc.currency||"$";
+  $("tPower").innerHTML=`${f0(pw)}<small>W</small>`;
+  $("tPowerSub").textContent=`${s.psu.power_w?"measured by PSU":"estimated"} · ≈ ${cur}${(pw/1000*price).toFixed(3)} / hour`;
+  spark($("sparkPower"), view.map(d=>({v:(d.cp||0)+(d.gp||0)})), "v", css('--s4'));
+  const pg=s.net.ping_ms; const pq=pg==null?null: pg<30?0: pg<60?1: pg<100?2:3;
+  $("tPing").innerHTML=`${f0(pg)}<small>ms</small>`;
+  $("tPingSub").textContent= pg==null?"No reply": `${["Excellent","Good","Fair","Poor"][pq]} · jitter ${f1(s.net.jitter_ms," ms")} · loss ${f0(s.net.loss_pct,"%")}`;
+  spark($("sparkPing"), view, "ping", css('--s3'));
+
+  // game bar
+  $("gamebar").classList.toggle("on", !!gm.active);
+  if(gm.active){ $("gbGame").textContent=gm.game; $("gbTime").textContent=dur(s.ts-gm.since);
+    $("gbCpu").innerHTML=`${f0(cpu.temp,"°")} / ${f0(gm.cpu_max,"°")}`; $("gbGpu").innerHTML=`${f0(gpu.temp,"°")} / ${f0(gm.gpu_max,"°")}`;
+    const ia=WEEK&&WEEK.idle_avg; $("gbRise").textContent= ia&&ia.cpu? `CPU +${f0(cpu.temp-ia.cpu)}° · GPU +${f0(gpu.temp-ia.gpu)}°` : "—"; }
+
+  // CPU
+  $("cpuName").textContent=`${cpu.name||"CPU"}${cpu.threads?` · ${cpu.threads} threads`:""}`;
+  $("cpuChip").innerHTML=chip(s.cpu_level);
+  gauge($("cpuGauge"), cpu.temp, "cpu", cpu.load);
+  const hotCore=(cpu.cores||[]).filter(c=>c.temp!=null).sort((a,b)=>b.temp-a.temp)[0];
+  $("cpuStats").innerHTML= stat("Load",f0(cpu.load,"%")) + stat("Clock",cpu.clock_mhz?f1(cpu.clock_mhz/1000,""):"–","GHz avg") + stat("Power",f0(cpu.power_w," W"))
+    + stat("Hottest core", hotCore?f0(hotCore.temp,"°C"):"–", hotCore?hotCore.name:"no per-core sensor") + stat("Headroom", cpu.temp!=null?f0((cpu.tjmax||95)-cpu.temp,"°C"):"–","to throttle point") + stat("Voltage", cpu.voltage?f1(cpu.voltage,"")+"":"–","V core");
+  const cl=CFG.thresholds.cpu[loadState(cpu.load)];
+  $("cpuCores").innerHTML=(cpu.cores||[]).map(c=>{ const lv=genLevel(c.temp,cl); const col=lv==null?"var(--text3)":LVC[lv];
+    return `<div class="core"><div class="row"><span>${esc(c.name)}</span><b>${c.temp!=null?f0(c.temp,"°C"):""}</b></div>
+      ${c.temp!=null?`<div class="bar"><span style="width:${clamp((c.temp-20)/80*100,0,100)}%;background:${col}"></span></div>`:""}
+      <div class="row faint" style="margin-top:5px"><span>load ${f0(c.load,"%")}</span><span>${c.clock?f1(c.clock/1000," GHz"):""}</span></div>
+      <div class="bar" style="height:3px"><span style="width:${c.load||0}%;background:var(--cpu)"></span></div></div>`; }).join("") || `<div class="hint">Per-core data needs LibreHardwareMonitor (see README).</div>`;
+
+  // GPU
+  $("gpuName").textContent=gpu.name||"No GPU sensor found";
+  $("gpuChip").innerHTML=chip(s.gpu_level);
+  gauge($("gpuGauge"), gpu.temp, "gpu", gpu.load);
+  $("gpuStats").innerHTML= stat("Load",f0(gpu.load,"%")) + stat("Core clock",f0(gpu.clock_mhz," MHz")) + stat("Power",f0(gpu.power_w," W"))
+    + stat("Fan",f0(gpu.fan_pct,"%")) + stat("Mem clock",f0(gpu.mem_clock_mhz," MHz")) + stat("Hotspot gap", gpu.hotspot&&gpu.temp?f0(gpu.hotspot-gpu.temp,"°C"):"–","healthy under 20°");
+  const gl=CFG.thresholds.gpu[loadState(gpu.load)];
+  $("gpuCores").innerHTML=[["GPU core",gpu.temp,gl],["Hotspot (junction)",gpu.hotspot,gl.map(x=>x+15)],["Memory (VRAM)",gpu.mem_temp,[80,90,100]]].filter(r=>r[1]!=null).map(r=>tempRow(...r)).join("") || `<div class="hint">No GPU temperature sensor.</div>`;
+  const vu=gpu.vram_used_mb, vt=gpu.vram_total_mb;
+  $("vramTxt").textContent= vu&&vt? `${(vu/1024).toFixed(1)} / ${(vt/1024).toFixed(0)} GB (${f0(vu/vt*100,"%")})` : "—";
+  $("vramBar").style.width= vu&&vt? (vu/vt*100)+"%":"0";
+
+  // charts
+  const C=css('--cpu'), G=css('--gpu'), D=css('--danger');
+  lineChart($("tempChart"), view, {series:[{key:"cpu",label:"CPU",color:C},{key:"gpu",label:"GPU",color:G}], ymin:20, ymax:100, unit:"°", h:260, shade:true, endLabels:true,
+    refs:[{y:CFG.thresholds.cpu.max[2],label:"CPU danger "+CFG.thresholds.cpu.max[2]+"°",color:D},{y:CFG.thresholds.gpu.max[2],label:"GPU danger "+CFG.thresholds.gpu.max[2]+"°",color:D}]});
+  lineChart($("loadChart"), view, {series:[{key:"cl",label:"CPU",color:C},{key:"gl",label:"GPU",color:G}], ymin:0, ymax:100, unit:"%", h:170, shade:true, ticks:4, endLabels:true});
+  lineChart($("powerChart"), view, {series:[{key:"cp",label:"CPU",color:C},{key:"gp",label:"GPU",color:G}], ymin:0, unit:"W", h:170, shade:true, ticks:4, endLabels:true});
+
+  // insights
+  const IC={ok:["var(--ideal)","✓"],warn:["var(--risky)","!"],bad:["var(--danger)","✕"]};
+  $("insights").innerHTML=(s.insights||[]).map(i=>`<div class="insi"><div class="ic" style="background:${IC[i.lvl][0]}">${IC[i.lvl][1]}</div><div><b>${esc(i.k)}</b><span>${esc(i.v)}</span></div></div>`).join("");
+
+  // fans
+  const fans=s.fans||[];
+  $("fanSub").textContent= fans.length? `${fans.filter(f=>f.rpm>0).length} of ${fans.length} spinning · GPU fans stop at idle on most cards (that's normal)` : "No fan sensors found (needs LibreHardwareMonitor)";
+  $("fans").innerHTML=fans.map(f=>{ const mx=f.max_rpm||Math.max(f.rpm*1.4,1500), pct=f.pct??(f.rpm/mx*100); const sp=f.rpm>0? Math.max(.18, 900/f.rpm):0;
+    const crit=/cpu|pump/i.test(f.name)&&f.where!=="gpu"&&!f.rpm; const col= crit?"var(--danger)": f.where==="gpu"?"var(--gpu)":"var(--cpu)";
+    return `<div class="fan"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="none" stroke="var(--line2)" stroke-width="2"/>
+      <g class="blades" style="animation-duration:${sp||1}s;animation-play-state:${sp?"running":"paused"}">${[0,90,180,270].map(a=>`<path d="M26 26 C 22 14, 30 6, 36 10 C 34 18, 30 22, 26 26Z" fill="${col}" opacity=".85" transform="rotate(${a} 26 26)"/>`).join("")}</g>
+      <circle cx="26" cy="26" r="4" fill="var(--card)" stroke="${col}" stroke-width="2"/></svg>
+      <div style="min-width:0;flex:1"><div class="k" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(f.name)}</div><div class="v">${f.rpm?Math.round(f.rpm):"0"}<small>RPM</small></div>
+      <div class="bar"><span style="width:${clamp(pct,0,100)}%;background:${col}"></span></div><div class="hint">${crit?"⚠ not spinning!": f.rpm?f0(pct,"% of max"):"stopped (idle)"}</div></div></div>`; }).join("");
+
+  // RAM
+  const r=s.ram; const rl= r.pct==null?null: r.pct<70?0: r.pct<85?1: r.pct<95?2:3;
+  $("ramChip").innerHTML=chip(rl, rl==null?null:["Plenty free","Fine","Filling up","Almost full"][rl]);
+  $("ramPct").innerHTML=`${f0(r.pct)}<small>%</small>`; $("ramGb").textContent=r.used_gb?`${r.used_gb.toFixed(1)} of ${r.total_gb.toFixed(0)} GB used`:"—";
+  $("ramBar").style.width=(r.pct||0)+"%"; $("ramSub").textContent=r.speed_mhz?`${r.speed_mhz} MT/s`:"Usage from Windows";
+  $("dimms").innerHTML=(r.dimms||[]).map(d=>tempRow(d.name,d.temp,[50,55,60])).join("") || `<div class="hint" style="margin-top:6px">Your RAM sticks don't report temperature (common on DDR4 without sensors).</div>`;
+  $("swap").textContent=f0(r.swap_pct,"%");
+
+  // board
+  const b=s.board; $("boardName").textContent=b.name||"—";
+  const bmax=Math.max(-1,...(b.temps||[]).map(t=>genLevel(t.temp,[50,65,80])??-1));
+  const badV=(b.volts||[]).filter(v=>v.nominal&&Math.abs(v.value/v.nominal-1)>.05);
+  const blv= (b.temps||[]).length||b.volts?.length ? Math.max(bmax, badV.length?2:0) : null;
+  $("boardChip").innerHTML=chip(blv);
+  $("boardTemps").innerHTML=`<div class="cores" style="margin-top:0">${(b.temps||[]).map(t=>tempRow(t.name,t.temp,/vrm|mos/i.test(t.name)?[70,85,100]:[50,65,80])).join("")}</div>` + ((b.temps||[]).length?"":`<div class="hint">No motherboard temperature sensors.</div>`);
+  $("volts").innerHTML=(b.volts||[]).map(v=>{ if(!v.nominal) return `<div class="vrow"><span>${esc(v.name)}</span><span class="faint" style="font-size:12px">no fixed target</span><b style="text-align:right">${v.value.toFixed(3)} V</b></div>`;
+    const lo=v.nominal*.9, hi=v.nominal*1.1, x=clamp((v.value-lo)/(hi-lo)*100,0,100), ok=Math.abs(v.value/v.nominal-1)<=.05;
+    return `<div class="vrow"><span>${esc(v.name)}</span><div class="vtrack"><div class="ok" style="left:25%;width:50%"></div><div class="pt" style="left:${x}%;background:${ok?"var(--text)":"var(--danger)"}"></div></div><b style="text-align:right">${v.value.toFixed(2)} V</b></div>`; }).join("") || `<div class="hint">No voltage sensors.</div>`;
+
+  // disks
+  const sm=s.smart||[];
+  const dl=Math.max(-1,...sm.map(d=>genLevel(d.temp,[50,60,70])??-1),...(s.disks||[]).map(d=>d.used_pct>92?2:d.used_pct>80?1:0));
+  $("diskChip").innerHTML=chip(dl<0?null:dl);
+  $("disks").innerHTML=sm.map(d=>`<div class="core" style="margin-bottom:8px"><div class="row"><b>${esc(d.name)}</b><span>${f0(d.temp,"°C")}</span></div>
+      <div class="bar"><span style="width:${clamp(((d.temp||0)-20)/60*100,0,100)}%;background:${LVC[genLevel(d.temp,[50,60,70])??0]}"></span></div>
+      ${d.life!=null?`<div class="row faint" style="margin-top:6px"><span>SSD life left</span><span>${f0(d.life,"%")}</span></div><div class="bar" style="height:3px"><span style="width:${d.life}%;background:var(--s3)"></span></div>`:""}</div>`).join("")
+    + (s.disks||[]).map(d=>`<div style="margin-top:10px"><div class="row" style="display:flex;justify-content:space-between;font-size:13px"><span><b>${esc(d.name)}</b> <span class="faint">${f0(d.free_gb," GB")} free</span></span><span>${f0(d.used_pct,"%")}</span></div>
+      <div class="bar" style="height:8px"><span style="width:${d.used_pct}%;background:${d.used_pct>92?"var(--danger)":d.used_pct>80?"var(--risky)":"var(--s4)"}"></span></div></div>`).join("");
+
+  // PSU
+  const p=s.psu, rated=p.rated_w||CFG.pc.psu_rated_watts, ppct=pw/rated*100;
+  $("psuName").textContent=p.name? p.name : `No PSU sensor — showing an estimate (CPU + GPU + ${CFG.pc.base_system_watts||60} W for the rest)`;
+  $("psuChip").innerHTML=chip(ppct>90?3:ppct>80?2:0, ppct>90?"Overloaded":ppct>80?"Heavy":ppct>=30?"Sweet spot":"Light load");
+  $("psuW").innerHTML=`${f0(pw)}<small>W</small>`; $("psuOf").textContent=`of ${rated} W (${f0(ppct,"%")})`;
+  $("psuBar").style.width=clamp(ppct,0,100)+"%";
+  const rest=Math.max(0,pw-(cpu.power_w||0)-(gpu.power_w||0));
+  const segs=[["CPU",cpu.power_w||0,C],["GPU",gpu.power_w||0,G],["Rest of system",rest,css('--text3')]];
+  $("pwStack").innerHTML=segs.map(([n,v,c])=>`<span data-tip="${n}: <b>${f0(v," W")}</b>" style="width:${v/Math.max(1,pw)*100}%;background:${c}"></span>`).join("");
+  $("pwLegend").innerHTML=segs.map(([n,v,c])=>`<span><span class="sw" style="background:${c}"></span>${n} <b>${f0(v," W")}</b></span>`).join("");
+  $("psuHint").textContent=p.temp!=null? "Live from your PSU's sensors" : "Your PSU doesn't report sensors. Only 'smart' PSUs (e.g. Corsair HXi/RMi/AXi, NZXT E-series) do.";
+  $("psuStats").innerHTML= stat("PSU temp", f0(p.temp,"°C"), p.temp!=null?(p.temp<50?"cool":p.temp<60?"warm":"hot"):"no sensor") + stat("Efficiency", p.efficiency?f1(p.efficiency,"%"):"–", "power in → out")
+    + stat("PSU fan", p.fan_rpm!=null?f0(p.fan_rpm," RPM"):"–", p.fan_rpm===0?"zero-RPM mode":"") + stat("Cost now", `${cur}${(pw/1000*price).toFixed(3)}`, "per hour")
+    + stat("Gaming cost", WEEK&&WEEK.sessions&&WEEK.sessions.length? `${cur}${(WEEK.sessions.reduce((a,x)=>a+(x.power_avg||0)*(x.end-x.start)/3600,0)/1000*price).toFixed(2)}`:"–","last 7 days") + stat("12V rail", (b.volts||[]).find(v=>v.nominal===12)? f1((b.volts||[]).find(v=>v.nominal===12).value," V") : "–", "ATX: 11.4–12.6 V");
+
+  // network
+  const n=s.net;
+  $("pingTarget").textContent=`Ping to ${n.target||"—"} every few seconds`;
+  $("pingChip").innerHTML=chip(pq, pq==null?null:["Excellent","Good","Fair","Poor"][pq]);
+  $("netStats").innerHTML= stat("Ping",f0(n.ping_ms," ms")) + stat("Jitter",f1(n.jitter_ms," ms"),"lower = smoother") + stat("Packet loss",f0(n.loss_pct,"%"));
+  lineChart($("pingChart"), view, {series:[{key:"ping",label:"Ping",color:css('--s3')}], ymin:0, unit:"ms", h:130, ticks:3, area:true});
+  $("trafStats").innerHTML= stat("↓ Download", f1(n.down_mbps,"")+"<small>Mbps</small>") + stat("↑ Upload", f1(n.up_mbps,"")+"<small>Mbps</small>");
+  lineChart($("trafChart"), view, {series:[{key:"down",label:"Down",color:css('--s3')},{key:"up",label:"Up",color:css('--s4')}], ymin:0, unit:"", h:130, ticks:3, endLabels:true});
+  const st=n.speedtest;
+  $("speedStats").innerHTML= stat("Download", st&&st.down!=null? f0(st.down,"")+"<small>Mbps</small>":"–") + stat("Upload", st&&st.up!=null? f0(st.up,"")+"<small>Mbps</small>":"–");
+  $("speedBtn").disabled=!!n.speedtest_running||DEMO==="sim"; $("speedBtn").textContent=n.speedtest_running?"Testing…":"Run speed test";
+  if(st&&st.ts) $("speedHint").textContent= st.error? "Last test failed: "+st.error : `Last tested ${new Date(st.ts*1000).toLocaleString()}`;
+  $("netSub").textContent= pq==null?"": pq<=1? "Good for online gaming" : "High ping — expect lag in online games";
+
+  renderLegend();
+}
+
+function renderLegend(){
+  if(!CFG) return;
+  const T=CFG.thresholds, s=NOW;
+  const rows=[["cpu","idle","CPU (idle)"],["cpu","low","CPU (low load)"],["cpu","max","CPU (max load)"],["gpu","idle","GPU (idle)"],["gpu","low","GPU (low load)"],["gpu","max","GPU (max load)"]];
+  $("legendTable").innerHTML=`<tr><th></th>${LEVELS.map((l,i)=>`<th><span class="chip" style="--c:${LVC[i]}"><i>${LVI[i]}</i>${l}</span></th>`).join("")}<th>Now</th></tr>`+
+    rows.map(([k,st,lab])=>{ const [a,b,c]=T[k][st]; const cur=s&&s[k+"_state"]===st; const t=s&&s[k].temp;
+      return `<tr class="${cur?"hl":""}"><td><b>${lab}</b>${cur?' <span class="faint">◀ now</span>':""}</td>
+      <td><span class="cellc" style="--c:var(--ideal)">&lt;${a}°C</span></td><td><span class="cellc" style="--c:var(--good)">${a}–${b}°C</span></td>
+      <td><span class="cellc" style="--c:var(--risky)">${b}–${c}°C</span></td><td><span class="cellc" style="--c:var(--danger)">&gt;${c}°C</span></td>
+      <td>${cur&&t!=null?`<b>${Math.round(t)}°C</b>`:""}</td></tr>`; }).join("");
+}
+
+function renderEvents(evs){
+  const IC={info:"var(--cpu)",warn:"var(--risky)",bad:"var(--danger)"};
+  $("events").innerHTML=(evs||[]).map(e=>`<li><time>${new Date(e.ts*1000).toLocaleString([], {weekday:"short",hour:"2-digit",minute:"2-digit"})}</time><span><span class="sw" style="background:${IC[e.level]||IC.info};border-radius:50%"></span>${esc(e.msg)}</span></li>`).join("") || `<li class="faint">Nothing yet.</li>`;
+}
+
+function renderWeek(){
+  const w=WEEK; if(!w) return;
+  const days=w.days||[];
+  $("weekSub").textContent=`${new Date(w.start*1000).toLocaleDateString([], {month:"short",day:"numeric"})} – ${new Date(w.end*1000).toLocaleDateString([], {month:"short",day:"numeric"})} · ${(days.reduce((a,d)=>a+(d.game_min||0),0)/60).toFixed(1)} h of gaming`;
+  // daily peaks bar chart
+  const el=$("weekChart"), W=el.clientWidth||600, H=220, P={l:36,r:8,t:12,b:24}, iw=W-P.l-P.r, ih=H-P.t-P.b;
+  const Y=v=>P.t+ih-(clamp(v,0,100))/100*ih; const bw=iw/Math.max(1,days.length);
+  let h=`<svg width="${W}" height="${H}">`;
+  [0,25,50,75,100].forEach(v=>h+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--line')}"/><text x="${P.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="${css('--text3')}">${v}°</text>`);
+  days.forEach((d,i)=>{ const x=P.l+i*bw, bwid=Math.min(26,bw*.3);
+    [["cpu_max",css('--cpu'),"CPU"],["gpu_max",css('--gpu'),"GPU"]].forEach(([k,c,l],j)=>{ const v=d[k]; if(v==null) return; const y=Y(v), xx=x+bw/2-bwid-1+j*(bwid+2);
+      h+=`<path d="M${xx} ${P.t+ih} V${y+4} q0 -4 4 -4 h${bwid-8} q4 0 4 4 V${P.t+ih}Z" fill="${c}" data-tip="${new Date(d.date+"T12:00").toLocaleDateString([], {weekday:"long"})}<br>${l} peak <b>${f0(v,"°C")}</b> · avg ${f0(d[k.replace("max","avg")],"°C")}"/>`; });
+    h+=`<text x="${x+bw/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="${css('--text2')}">${new Date(d.date+"T12:00").toLocaleDateString([], {weekday:"short"})}</text>`; });
+  el.innerHTML=h+"</svg>"; if(!el._ht){el._ht=1;hoverTip(el);}
+  // zones
+  const zone=(lab,b)=>{ const tot=b.reduce((a,x)=>a+x,0)||1; return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:13px"><b>${lab}</b><span class="faint">${(tot/60).toFixed(0)} h logged</span></div>
+    <div class="stack">${b.map((v,i)=>v?`<span data-tip="${LEVELS[i]}: <b>${(v/tot*100).toFixed(1)}%</b> (${(v/60).toFixed(1)} h)" style="width:${v/tot*100}%;background:${LVC[i]}"></span>`:"").join("")}</div>
+    <div class="legend">${b.map((v,i)=>`<span><span class="sw" style="background:${LVC[i]}"></span>${LEVELS[i]} ${(v/tot*100).toFixed(0)}%</span>`).join("")}</div></div>`; };
+  $("zones").innerHTML=zone("CPU",w.bands.cpu)+zone("GPU",w.bands.gpu); if(!$("zones")._ht){$("zones")._ht=1;hoverTip($("zones"));}
+  $("reportHint").textContent=`Auto-report every ${cap(CFG.report_day||"sunday")} at ${CFG.report_hour??18}:00${CFG.email?" · emailed to you":" · saved to the reports folder"}`;
+  // heatmap
+  const dn=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]; const m={}; (w.heat||[]).forEach(([d,hh,v])=>m[d+"_"+hh]=v);
+  const vals=Object.values(m).filter(v=>v!=null), lo=Math.min(35,...vals), hi=Math.max(80,...vals);
+  let hm=`<div></div>`+[...Array(24)].map((_,i)=>`<div style="text-align:center">${i%3==0?String(i).padStart(2,"0"):""}</div>`).join("");
+  dn.forEach((d,di)=>{ hm+=`<div style="align-self:center">${d}</div>`; for(let hh=0;hh<24;hh++){ const v=m[di+"_"+hh];
+    hm+= v==null? `<div class="cell" style="background:var(--line);opacity:.45" data-tip="${d} ${hh}:00 · PC off"></div>` : `<div class="cell" style="background:color-mix(in srgb,var(--gpu) ${Math.round(12+(v-lo)/(hi-lo)*88)}%,var(--card2))" data-tip="${d} ${hh}:00<br>avg CPU <b>${f0(v,"°C")}</b>"></div>`; } });
+  $("heat").innerHTML=hm; if(!$("heat")._ht){$("heat")._ht=1;hoverTip($("heat"));}
+  // idle vs gaming
+  const ig=$("idleGameChart"), ia=w.idle_avg||{}, ga=w.gaming_avg||{}; const IW=ig.clientWidth||300;
+  const rowsIG=[["CPU",ia.cpu,ga.cpu,css('--cpu')],["GPU",ia.gpu,ga.gpu,css('--gpu')]];
+  let s2=`<svg width="${IW}" height="150">`; const sx=v=>70+(clamp(v||0,0,100))/100*(IW-110);
+  rowsIG.forEach(([l,i,g,c],k)=>{ const y=28+k*62; s2+=`<text x="0" y="${y+6}" font-size="13" font-weight="700" fill="${css('--text')}">${l}</text>
+    <line x1="${sx(0)}" x2="${sx(100)}" y1="${y}" y2="${y}" stroke="${css('--line')}" stroke-width="6" stroke-linecap="round"/>
+    ${i!=null&&g!=null?`<line x1="${sx(i)}" x2="${sx(g)}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="6" stroke-linecap="round" opacity=".45"/>`:""}
+    ${i!=null?`<circle cx="${sx(i)}" cy="${y}" r="8" fill="${css('--card')}" stroke="${c}" stroke-width="3"/><text x="${sx(i)}" y="${y+26}" text-anchor="middle" font-size="11" fill="${css('--text2')}">idle ${f0(i,"°")}</text>`:""}
+    ${g!=null?`<circle cx="${sx(g)}" cy="${y}" r="8" fill="${c}"/><text x="${sx(g)}" y="${y+26}" text-anchor="middle" font-size="11" fill="${css('--text')}" font-weight="700">gaming ${f0(g,"°")}</text>`:""}
+    ${i!=null&&g!=null?`<text x="${IW-2}" y="${y+5}" text-anchor="end" font-size="12" font-weight="700" fill="${css('--text')}">+${f0(g-i,"°")}</text>`:""}`; });
+  ig.innerHTML=s2+"</svg>"+(ia.cpu==null&&ga.cpu==null?`<div class="hint">Builds up as you use your PC.</div>`:"");
+  // sessions table
+  const ss=w.sessions||[];
+  const lvCell=(k,v,load)=>{ const l=level(k,v,load??100); return v==null?"–":`<span class="cellc" style="--c:${LVC[l]}">${f0(v,"°")}</span>`; };
+  $("sessTable").innerHTML=`<tr><th>When</th><th>Game</th><th>Length</th><th>CPU avg</th><th>CPU peak</th><th>GPU avg</th><th>GPU peak</th><th>Ping</th></tr>`+
+    (ss.length? ss.slice(0,8).map(x=>`<tr><td>${new Date(x.start*1000).toLocaleString([], {weekday:"short",hour:"2-digit",minute:"2-digit"})}</td><td><b>${esc(x.game)}</b></td><td>${dur(x.end-x.start)}</td>
+      <td>${f0(x.cpu_avg,"°")}</td><td>${lvCell("cpu",x.cpu_max,x.cpu_load)}</td><td>${f0(x.gpu_avg,"°")}</td><td>${lvCell("gpu",x.gpu_max,x.gpu_load)}</td><td>${f0(x.ping_avg," ms")}</td></tr>`).join("")
+     : `<tr><td colspan="8" class="faint">No sessions yet — play a game and it'll show up here.</td></tr>`);
+}
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+/* sensors explorer (live only) */
+async function loadSensors(){ if(DEMO) return; const list=await api("/api/sensors").catch(()=>[]); if(!list.length) return; $("sensorCard").style.display="";
+  const draw=()=>{ const q=$("sensorSearch").value.toLowerCase(); $("sensorTable").innerHTML=`<tr><th>Hardware</th><th>Group</th><th>Sensor</th><th>Value</th><th>Max</th></tr>`+
+    list.filter(x=>!q||(x.hw+x.group+x.name).toLowerCase().includes(q)).map(x=>`<tr><td>${esc(x.hw)}</td><td>${esc(x.group)}</td><td>${esc(x.name)}</td><td><b>${f1(x.value)}</b> ${esc(x.unit)}</td><td class="faint">${f1(x.max)}</td></tr>`).join(""); };
+  $("sensorSearch").oninput=draw; draw(); }
+
+/* controls */
+$("rangeSeg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; RANGE=+b.dataset.m; [...$("rangeSeg").children].forEach(x=>x.classList.toggle("on",x===b)); render(); });
+$("themeBtn").onclick=()=>{ const r=document.documentElement; const t=r.dataset.theme==="light"?"dark":"light"; r.dataset.theme=t; localStorage.setItem("pch-theme",t); render(); renderWeek(); };
+if(localStorage.getItem("pch-theme")) document.documentElement.dataset.theme=localStorage.getItem("pch-theme");
+$("speedBtn").onclick=async()=>{ $("speedBtn").disabled=true; $("speedBtn").textContent="Testing…"; await fetch("/api/speedtest",{method:"POST"}).catch(()=>{}); };
+$("reportBtn").onclick=async()=>{ if(DEMO==="sim"){ $("reportHint").textContent="Reports are built by pchealth.py on your PC."; return; }
+  $("reportBtn").disabled=true; const r=await api("/api/report",{method:"POST"}).catch(()=>null); $("reportBtn").disabled=false;
+  if(r){ $("reportHint").innerHTML=`Saved${r.emailed?" and emailed":""} · <a href="${r.url}" target="_blank">open report</a>`; window.open(r.url,"_blank"); } };
+hoverTip($("pwStack"));
+addEventListener("resize",()=>{ render(); renderWeek(); });
+boot().then(()=>setTimeout(loadSensors,3000));
+</script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+{
+  "port": 8777,
+  "sample_seconds": 2,
+  "lhm_url": "http://localhost:8085/data.json",
+  "thresholds": {
+    "_comment": "From your chart. Each row: [ideal_below, good_below, risky_below]. At or above the last number = Danger.",
+    "cpu": {
+      "idle": [
+        50,
+        65,
+        75
+      ],
+      "low": [
+        70,
+        80,
+        85
+      ],
+      "max": [
+        80,
+        85,
+        90
+      ]
+    },
+    "gpu": {
+      "idle": [
+        55,
+        65,
+        80
+      ],
+      "low": [
+        75,
+        85,
+        90
+      ],
+      "max": [
+        85,
+        90,
+        95
+      ]
+    },
+    "load_state": {
+      "_comment": "Utilisation % that decides which row applies",
+      "idle_below": 20,
+      "low_below": 65
+    }
+  },
+  "pc": {
+    "psu_rated_watts": 850,
+    "base_system_watts": 60,
+    "cpu_tjmax": 95,
+    "electricity_price_per_kwh": 0.17,
+    "currency": "$"
+  },
+  "network": {
+    "ping_targets": [
+      "1.1.1.1",
+      "8.8.8.8"
+    ],
+    "ping_seconds": 3
+  },
+  "gaming": {
+    "_comment": "Process names that count as a game (lower-case). Heavy GPU load for 60s also starts a session.",
+    "processes": [
+      "cs2.exe",
+      "valorant-win64-shipping.exe",
+      "fortnite client-win64-shipping.exe",
+      "fortniteclient-win64-shipping.exe",
+      "r5apex.exe",
+      "r5apex_dx12.exe",
+      "cod.exe",
+      "modernwarfare.exe",
+      "blackops6.exe",
+      "overwatch.exe",
+      "rocketleague.exe",
+      "gta5.exe",
+      "gta5_enhanced.exe",
+      "rdr2.exe",
+      "eldenring.exe",
+      "cyberpunk2077.exe",
+      "minecraft.exe",
+      "javaw.exe",
+      "robloxplayerbeta.exe",
+      "leagueoflegends.exe",
+      "league of legends.exe",
+      "dota2.exe",
+      "pubg.exe",
+      "tslgame.exe",
+      "destiny2.exe",
+      "eafc25.exe",
+      "eafc26.exe",
+      "nba2k25.exe",
+      "marvel-win64-shipping.exe",
+      "helldivers2.exe",
+      "starfield.exe",
+      "bg3.exe",
+      "bg3_dx11.exe",
+      "rainbowsix.exe",
+      "forzahorizon5.exe",
+      "palworld-win64-shipping.exe",
+      "deadlock.exe",
+      "witcher3.exe"
+    ],
+    "gpu_load_trigger": 70,
+    "trigger_seconds": 60
+  },
+  "weekly_report": {
+    "enabled": true,
+    "day": "sunday",
+    "hour": 18,
+    "email": {
+      "_comment": "Optional. For Gmail use an App Password (Google Account > Security > App passwords), not your normal password.",
+      "enabled": false,
+      "smtp_host": "smtp.gmail.com",
+      "smtp_port": 587,
+      "username": "you@gmail.com",
+      "app_password": "",
+      "to": "you@gmail.com"
+    }
+  },
+  "retention_days": 90
+}

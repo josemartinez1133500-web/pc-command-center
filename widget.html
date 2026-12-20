@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PC Command Center Widget</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0b0f17; --card:#121826; --card2:#171e2d; --line:#212a3b; --line2:#2c3649;
+  --text:#e9eef6; --text2:#9aa5b7; --text3:#6a7589;
+  --health:#338ced; --shield:#19c37d; --boost:#ff5a2e; --hub:#8b6cff;
+  --ideal:#0aac23; --good:#22b8cf; --risky:#fbb315; --danger:#dc3c3d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:13px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;user-select:none}
+body{display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:14px;background:radial-gradient(420px 220px at 0 0,rgba(139,108,255,.12),transparent),var(--bg)}
+button{font:inherit;color:inherit}
+
+.bar{display:flex;align-items:center;gap:9px;padding:11px 10px 9px 14px;cursor:move}
+.bar .ic{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:linear-gradient(135deg,#8b6cff,#4b8bff);flex:none}
+.bar b{font-size:12px;letter-spacing:.07em;font-weight:800}
+.bar .sp{flex:1}
+.ib{all:unset;cursor:pointer;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:var(--text2)}
+.ib:hover{background:var(--card2);color:var(--text)}
+.ib.x:hover{background:#c42b1c;color:#fff}
+.ib.on{color:var(--hub)}
+
+.body{padding:2px 12px 12px;display:flex;flex-direction:column;gap:9px;flex:1;min-height:0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 11px 8px;position:relative;overflow:hidden}
+.tile .k{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;font-weight:750;letter-spacing:.09em;color:var(--text3)}
+.tile .t{font-size:27px;font-weight:800;letter-spacing:-.02em;margin-top:2px;line-height:1.1}
+.tile .t small{font-size:13px;color:var(--text2);font-weight:650;margin-left:1px}
+.tile .s{font-size:11.5px;color:var(--text2);margin-top:1px}
+.tile svg{display:block;margin-top:5px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:750;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);letter-spacing:0}
+
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px;cursor:pointer}
+.mini:hover{border-color:var(--line2)}
+.mini .k{font-size:10px;font-weight:750;letter-spacing:.08em;color:var(--text3)}
+.mini .v{font-size:19px;font-weight:800;margin-top:1px}
+.mini .v small{font-size:11px;color:var(--text2);font-weight:650;margin-left:2px}
+.mini .d{height:4px;border-radius:99px;background:var(--line);margin-top:6px;overflow:hidden}
+.mini .d span{display:block;height:100%;border-radius:99px;transition:width .6s}
+
+.ram{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.ram .r{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:6px}
+.ram .r b{color:var(--text)}
+.track{height:7px;border-radius:99px;background:var(--line);overflow:hidden}
+.track span{display:block;height:100%;border-radius:99px;background:#9887ef;transition:width .6s}
+
+.boost{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:13px;color:#fff;
+  background:linear-gradient(135deg,#ff7a3d,#ff4d2e);box-shadow:0 6px 22px rgba(255,77,46,.28);transition:transform .1s,filter .15s}
+.boost:hover{filter:brightness(1.07)}
+.boost:active{transform:scale(.98)}
+.boost.on{background:linear-gradient(135deg,#21c26b,#0a9b3e);box-shadow:0 6px 22px rgba(10,172,35,.28)}
+.boost .bi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.2);flex:none}
+.boost b{display:block;font-size:14.5px;font-weight:800;letter-spacing:.02em}
+.boost span{display:block;font-size:11.5px;opacity:.9}
+.boost .busy{margin-left:auto;width:18px;height:18px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite;display:none}
+.boost.wait .busy{display:block}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.alert{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:11px;font-size:12px;font-weight:650;cursor:pointer;
+  background:color-mix(in srgb,var(--c) 11%,transparent);border:1px solid color-mix(in srgb,var(--c) 32%,transparent)}
+.alert i{font-style:normal;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:var(--c);color:#fff;font-size:11px;flex:none}
+.foot{margin-top:auto;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text3)}
+.foot .sp{flex:1}
+.lnk{all:unset;cursor:pointer;font-weight:700;color:var(--hub);font-size:11.5px}
+.lnk:hover{text-decoration:underline}
+
+.menu{position:absolute;top:44px;right:10px;width:230px;background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.55);display:none;z-index:5}
+.menu.on{display:block}
+.menu label{display:flex;align-items:center;gap:10px;padding:8px 9px;border-radius:8px;cursor:pointer;font-size:12.5px}
+.menu label:hover{background:var(--card)}
+.menu input{accent-color:#8b6cff;width:15px;height:15px;margin:0}
+.toast{position:absolute;left:12px;right:12px;bottom:12px;background:var(--card2);border:1px solid var(--line2);border-radius:10px;padding:9px 11px;font-size:12px;font-weight:600;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.off{display:grid;place-items:center;flex:1;text-align:center;color:var(--text2);padding:30px}
+</style>
+</head>
+<body>
+<div class="bar pywebview-drag-region">
+  <div class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg></div>
+  <b>COMMAND CENTER</b><span class="sp"></span>
+  <button class="ib" id="bMenu" title="Widget settings"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+  <button class="ib" id="bOpen" title="Open the full app"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-8 8M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></button>
+  <button class="ib x" id="bClose" title="Close widget"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div class="menu" id="menu">
+  <label><input type="checkbox" id="pTop">Keep on top of other windows</label>
+  <label><input type="checkbox" id="pAuto">Show when Windows starts</label>
+</div>
+
+<div class="body" id="body">
+  <div class="tiles">
+    <div class="tile"><div class="k"><span>CPU</span><span id="cLv"></span></div><div class="t" id="cT">–</div><div class="s" id="cS">–</div><svg id="cSp" width="136" height="26"></svg></div>
+    <div class="tile"><div class="k"><span>GPU</span><span id="gLv"></span></div><div class="t" id="gT">–</div><div class="s" id="gS">–</div><svg id="gSp" width="136" height="26"></svg></div>
+  </div>
+  <div class="row3">
+    <div class="mini" data-go="health"><div class="k">HEALTH</div><div class="v" id="hV">–</div><div class="d"><span id="hD"></span></div></div>
+    <div class="mini" data-go="shield"><div class="k">SECURITY</div><div class="v" id="sV">–</div><div class="d"><span id="sD"></span></div></div>
+    <div class="mini" data-go="health"><div class="k">PING</div><div class="v" id="pV">–</div><div class="d"><span id="pD"></span></div></div>
+  </div>
+  <div class="ram"><div class="r"><span>Memory</span><b id="rT">–</b></div><div class="track"><span id="rB" style="width:0"></span></div></div>
+  <button class="boost" id="boost"><div class="bi"><svg width="17" height="17" viewBox="0 0 24 24" fill="#fff"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></div><div><b id="bT">BOOST</b><span id="bS">One click · fully reversible</span></div><div class="busy"></div></button>
+  <div class="alert" id="alert" style="--c:var(--ideal)"><i>✓</i><span id="aT">All good</span></div>
+  <div class="foot"><span id="ft">–</span><span class="sp"></span><button class="lnk" id="bFull">Open full app →</button></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const TOKEN="__HUB_TOKEN__";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LEVELS=["Ideal","Good","Risky","Danger"], LVC=["var(--ideal)","var(--good)","var(--risky)","var(--danger)"], LVI=["✓","●","▲","✕"];
+const api=()=>window.pywebview&&window.pywebview.api;
+const HIST={cpu:[],gpu:[]};
+let S=null, MOCK=false, BUSY=false;
+
+function toast(t){ const e=$("toast"); e.textContent=t; e.classList.add("on"); clearTimeout(e._t); e._t=setTimeout(()=>e.classList.remove("on"),2600); }
+const dur=s=>{s=Math.max(0,s|0);const h=s/3600|0,m=(s%3600)/60|0;return h?`${h}h ${m}m`:`${m}m ${String(s%60).padStart(2,"0")}s`;};
+const scoreC=v=>v==null?"var(--line2)":v>=85?"var(--ideal)":v>=65?"var(--good)":v>=45?"var(--risky)":"var(--danger)";
+
+function spark(el,arr,color){
+  const W=136,H=26,n=arr.length; if(n<2){ el.innerHTML=""; return; }
+  const lo=Math.min(...arr)-2, hi=Math.max(...arr)+2, X=i=>i/(60-1)*W, Y=v=>H-2-(v-lo)/Math.max(1,hi-lo)*(H-4);
+  const off=60-n; let d=""; arr.forEach((v,i)=>d+=(i?"L":"M")+X(i+off).toFixed(1)+" "+Y(v).toFixed(1));
+  el.innerHTML=`<path d="${d} L${W} ${H} L${X(off)} ${H}Z" fill="${color}" opacity=".13"/><path d="${d}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round"/>`;
+}
+function part(p,k,col){
+  p=p||{}; const l=p.level;
+  $(k+"T").innerHTML=p.temp==null?`<span style="color:var(--text3);font-size:18px">No reading</span>`:`${Math.round(p.temp)}<small>°C</small>`;
+  $(k+"T").style.color=l==null?"":LVC[l];
+  $(k+"Lv").innerHTML=l==null?"":`<span class="chip" style="--c:${LVC[l]}">${LVI[l]} ${LEVELS[l]}</span>`;
+  $(k+"S").textContent=`${p.load==null?"–":Math.round(p.load)+"%"} load${p.state?" · "+p.state:""}`;
+  const h=HIST[k=="c"?"cpu":"gpu"]; if(p.temp!=null){ h.push(p.temp); if(h.length>60) h.shift(); }
+  spark($(k+"Sp"),h,col);
+}
+function render(){
+  if(!S) return;
+  const H=S.health||{}, P=S.shield||{}, B=S.boost||{};
+  part(H.cpu,"c","#338ced"); part(H.gpu,"g","#e76624");
+  $("hV").textContent=H.score??"–"; $("hD").style.cssText=`width:${H.score||0}%;background:${scoreC(H.score)}`;
+  $("sV").textContent=P.score??"–"; $("sD").style.cssText=`width:${P.score||0}%;background:${scoreC(P.score)}`;
+  const n=H.net||{}, ping=n.ping!=null?n.ping:(B.net||{}).ping;
+  $("pV").innerHTML=ping==null?"–":`${Math.round(ping)}<small>ms</small>`;
+  const pc=ping==null?"var(--line2)":ping<30?"var(--ideal)":ping<60?"var(--good)":ping<100?"var(--risky)":"var(--danger)";
+  $("pD").style.cssText=`width:${ping==null?0:Math.max(8,100-Math.min(100,ping))}%;background:${pc}`;
+  const r=H.ram||{}; $("rT").textContent=r.pct==null?"–":`${Math.round(r.pct)}%${r.used!=null?` · ${r.used.toFixed(1)} / ${Math.round(r.total)} GB`:""}`;
+  $("rB").style.width=(r.pct||0)+"%"; $("rB").style.background=r.pct>85?"var(--danger)":r.pct>70?"var(--risky)":"#9887ef";
+  // boost
+  const on=!!B.active; $("boost").classList.toggle("on",on); $("boost").classList.toggle("wait",BUSY);
+  $("bT").textContent=on?"BOOSTED":"BOOST";
+  $("bS").textContent=on?`${B.game||"System"} · ${B.since?dur(Date.now()/1000-B.since):""} · click to stop`:B.game?`Prioritise ${B.game}`:(B.settings&&B.settings.auto_boost?"Auto-boost armed · click to boost now":"One click · fully reversible");
+  // the one thing that matters most right now
+  let a=null;
+  if(P.threats) a=["--danger","!",`${P.threats} threat${P.threats>1?"s":""} found. Open PC Shield`,"shield"];
+  else if(H.cpu&&H.cpu.level===3||H.gpu&&H.gpu.level===3) a=["--danger","!","Running too hot. Check PC Health","health"];
+  else if(H.cpu&&H.cpu.temp==null&&!H.error) a=["--risky","▲","CPU temperature not connected","health"];
+  else if((P.todo||[]).some(t=>t.pts>=15)) a=["--risky","▲",(P.todo.find(t=>t.pts>=15)).name+" needs attention","shield"];
+  else if((B.todo||[]).length) a=["--risky","▲",`${B.todo.length} input-lag fix${B.todo.length>1?"es":""} available`,"boost"];
+  a=a||["--ideal","✓","All good. Your PC is in great shape","ov"];
+  $("alert").style.setProperty("--c",`var(${a[0]})`); $("alert").querySelector("i").textContent=a[1]; $("aT").textContent=a[2]; $("alert").dataset.go=a[3];
+  $("ft").textContent=[H.host,new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})].filter(Boolean).join(" · ");
+}
+async function poll(){
+  try{ S=MOCK?Mock.state():await (await fetch("/api/summary",{cache:"no-store"})).json();
+    if(!MOCK&&S.boot){ if(window._boot&&window._boot!==S.boot){ location.reload(); return; } window._boot=S.boot; } }
+  catch(e){ if(!S){ MOCK=true; S=Mock.state(); } }
+  render();
+}
+async function act(id,msg){
+  BUSY=true; render();
+  if(MOCK){ Mock.act(id); }
+  else try{ const r=await fetch("/api/action",{method:"POST",headers:{"Content-Type":"application/json","X-Token":TOKEN},body:JSON.stringify({id})}); const j=await r.json().catch(()=>({})); if(!r.ok) msg=j.error||"Something went wrong"; }catch(e){ msg="Not connected"; }
+  toast(msg); setTimeout(()=>{BUSY=false;poll();},1500);
+}
+$("boost").onclick=()=>{ const on=S&&S.boost&&S.boost.active; act(on?"restore":"boost",on?"Boost stopped. Everything restored":"Boosting… your game gets priority"); };
+const openFull=()=>{ const a=api(); a?a.open_main():toast("Open PC Command Center from your desktop"); };
+$("bOpen").onclick=openFull; $("bFull").onclick=openFull;
+document.querySelectorAll("[data-go]").forEach(e=>e.onclick=openFull); $("alert").onclick=openFull;
+$("bClose").onclick=()=>{ const a=api(); a?a.close_widget():window.close(); };
+$("bMenu").onclick=e=>{ e.stopPropagation(); $("menu").classList.toggle("on"); $("bMenu").classList.toggle("on"); };
+document.addEventListener("click",e=>{ if(!$("menu").contains(e.target)){ $("menu").classList.remove("on"); $("bMenu").classList.remove("on"); } });
+$("pTop").onchange=e=>{ const a=api(); a&&a.set_on_top(e.target.checked); };
+$("pAuto").onchange=async e=>{ const a=api(); if(!a) return; const ok=await a.set_autostart(e.target.checked); e.target.checked=!!ok; toast(ok?"The widget will appear when Windows starts":"Won't start with Windows"); };
+window.addEventListener("pywebviewready",async()=>{ try{ const p=await api().get_prefs(); $("pTop").checked=p.on_top; $("pAuto").checked=p.autostart; }catch(e){} });
+
+const Mock=(()=>{ let boost=false,since=0; return { act(id){ if(id=="boost"){boost=true;since=Date.now()/1000;} if(id=="restore") boost=false; },
+  state(){ const t=Date.now()/1000, w=(x,a)=>x+Math.sin(t/5+a)*2.2;
+   return {health:{score:92,host:"JosePC",cpu:{temp:w(boost?67:51,1),load:boost?55:13,level:boost?1:0,state:boost?"gaming":"low"},gpu:{temp:w(boost?65:42,2),load:boost?93:5,level:boost?1:0,state:boost?"gaming":"idle"},
+     ram:{pct:boost?58:47,used:boost?18.1:14.8,total:32},net:{ping:w(14,3)}},
+    shield:{score:85,threats:0,todo:[]},boost:{active:boost,since,game:boost?"EA SPORTS FC 27":null,settings:{auto_boost:true},todo:[{}]}}; } }; })();
+poll(); setInterval(poll,2000);
+</script>
+</body>
+</html>

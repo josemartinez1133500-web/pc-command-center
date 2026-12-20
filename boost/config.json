@@ -1,0 +1,38 @@
+{
+  "port": 8782,
+  "auto_boost": true,
+  "auto_standby_clean": true,
+  "standby_clean_below_free_pct": 15,
+  "hotkey": "Ctrl+Alt+B",
+  "ping_target": "1.1.1.1",
+
+  "games": {
+    "_comment": "Process names (lower-case) that count as a game. Add yours here.",
+    "bf6.exe": "Battlefield 6", "bf2042.exe": "Battlefield 2042",
+    "cod.exe": "Call of Duty", "cod24.exe": "Call of Duty", "cod25.exe": "Call of Duty", "cod26.exe": "Call of Duty",
+    "modernwarfare.exe": "Call of Duty: Modern Warfare", "blackops6.exe": "Call of Duty: Black Ops 6",
+    "fc27.exe": "EA SPORTS FC 27", "fc26.exe": "EA SPORTS FC 26", "fc25.exe": "EA SPORTS FC 25",
+    "cs2.exe": "Counter-Strike 2", "valorant-win64-shipping.exe": "Valorant", "r5apex.exe": "Apex Legends",
+    "r5apex_dx12.exe": "Apex Legends", "fortniteclient-win64-shipping.exe": "Fortnite", "rocketleague.exe": "Rocket League",
+    "overwatch.exe": "Overwatch 2", "marvel-win64-shipping.exe": "Marvel Rivals", "rainbowsix.exe": "Rainbow Six Siege",
+    "nba2k26.exe": "NBA 2K26", "nba2k27.exe": "NBA 2K27", "gta5.exe": "GTA V", "gta5_enhanced.exe": "GTA V",
+    "eldenring.exe": "Elden Ring", "cyberpunk2077.exe": "Cyberpunk 2077", "deadlock.exe": "Deadlock",
+    "pubg.exe": "PUBG", "tslgame.exe": "PUBG", "destiny2.exe": "Destiny 2", "helldivers2.exe": "Helldivers 2",
+    "forzahorizon5.exe": "Forza Horizon 5", "robloxplayerbeta.exe": "Roblox", "javaw.exe": "Minecraft"
+  },
+
+  "never_touch": {
+    "_comment": "Never lowered, trimmed or closed: Windows itself, anti-cheat, audio, and apps your controller/mouse/voice chat depend on.",
+    "names": [
+      "system", "registry", "smss.exe", "csrss.exe", "wininit.exe", "services.exe", "lsass.exe", "winlogon.exe",
+      "dwm.exe", "audiodg.exe", "fontdrvhost.exe", "memory compression", "msmpeng.exe", "svchost.exe",
+      "explorer.exe", "ctfmon.exe", "sihost.exe", "taskhostw.exe", "searchhost.exe", "startmenuexperiencehost.exe",
+      "easyanticheat.exe", "easyanticheat_eos.exe", "beservice.exe", "beservice_x64.exe", "vgc.exe", "vgtray.exe",
+      "eaanticheat.gameservice.exe", "eaanticheat.gameserviceLauncher.exe", "faceit.exe", "faceitservice.exe",
+      "steam.exe", "steamservice.exe", "ds4windows.exe", "dsx.exe", "x360ce.exe", "rewasd.exe", "rewasdservice.exe",
+      "lghub.exe", "lghub_agent.exe", "razer synapse 3.exe", "razer synapse service.exe", "icue.exe", "steelseriesgg.exe",
+      "discord.exe", "obs64.exe", "nvcontainer.exe", "nvdisplay.container.exe", "radeonsoftware.exe", "amdrsserv.exe",
+      "pythonw.exe", "python.exe"
+    ]
+  }
+}

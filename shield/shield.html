@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC Shield</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#070b10; --side:#0a0f16; --card:#0f151e; --card2:#141c27; --line:#1c2633; --line2:#283445;
+  --text:#e9eef5; --text2:#9eabbd; --text3:#677487;
+  --brand:#14c38e; --brand2:#0ea5e9; --brandglow:rgba(20,195,142,.16);
+  --ok:#0aac23; --warn:#fbb315; --serious:#f18a59; --bad:#dc3c3d; --info:#338ced;
+  --r:16px;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#eef2f5; --side:#ffffff; --card:#ffffff; --card2:#f5f8fa; --line:#e2e8ee; --line2:#d3dbe4;
+  --text:#121a23; --text2:#526072; --text3:#8592a3; --brandglow:rgba(20,195,142,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Inter","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;display:flex;min-height:100vh}
+button{font:inherit}
+/* sidebar */
+aside{width:236px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:18px 12px}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 8px 20px;font-weight:800;letter-spacing:.04em}
+.logo .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 6px 20px var(--brandglow)}
+.logo small{display:block;font-weight:600;letter-spacing:0;color:var(--text3);font-size:11px}
+nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:var(--text2);text-decoration:none;font-weight:600;font-size:13.5px;cursor:pointer;position:relative}
+nav a svg{width:18px;height:18px;flex:none}
+nav a:hover{background:var(--card2);color:var(--text)}
+nav a.on{background:color-mix(in srgb,var(--brand) 13%,transparent);color:var(--text)}
+nav a.on::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--brand)}
+nav a .badge{margin-left:auto;font-size:11px;padding:1px 7px;border-radius:99px;background:var(--bad);color:#fff}
+nav .sep{height:1px;background:var(--line);margin:10px 8px}
+.sidefoot{margin-top:auto;padding:12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:12px;color:var(--text2)}
+/* main */
+main{flex:1;min-width:0;padding:26px 32px 60px}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.topline h1{margin:0;font-size:24px;letter-spacing:-.01em}
+.topline p{margin:3px 0 0;color:var(--text2)}
+.view{display:none;animation:fade .25s}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media (max-width:1250px){.c3{grid-column:span 6}.c4,.c5,.c7,.c8{grid-column:span 12}}
+@media (max-width:900px){aside{width:70px}aside .lbl,.logo span,.sidefoot,nav a .badge{display:none}.c6,.c3{grid-column:span 12}main{padding:18px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;min-width:0;position:relative}
+.card h3{margin:0;font-size:15px;font-weight:700}
+.card .sub{color:var(--text3);font-size:12.5px;margin-top:2px}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.k{color:var(--text3);font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:700}
+.big{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.muted{color:var(--text2)} .faint{color:var(--text3)}
+.btn{cursor:pointer;border:1px solid var(--line2);background:var(--card2);color:var(--text);border-radius:10px;padding:9px 15px;font-weight:650;font-size:13px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--brand)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:linear-gradient(135deg,var(--brand),#0fb5a0);border-color:transparent;color:#04130d}
+.btn.pri:hover:not(:disabled){filter:brightness(1.08)}
+.btn.danger{background:color-mix(in srgb,var(--bad) 16%,transparent);border-color:color-mix(in srgb,var(--bad) 50%,transparent)}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:8px}
+.btn.lg{padding:13px 22px;font-size:15px;border-radius:12px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap;background:color-mix(in srgb,var(--c) 15%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.pill i{font-style:normal;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-size:10px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>span{display:block;height:100%;border-radius:99px;transition:width .5s}
+/* hero */
+.hero{display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center;padding:26px 28px;border-radius:20px;border:1px solid var(--line);
+  background:radial-gradient(600px 240px at 0% 0%,color-mix(in srgb,var(--hc) 18%,transparent),transparent 70%),var(--card)}
+.hero h2{margin:0;font-size:30px;letter-spacing:-.02em}
+.hero p{margin:6px 0 0;color:var(--text2);max-width:620px}
+.shieldbig{width:108px;height:120px}
+.ring{position:relative;width:120px;height:120px}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:32px;font-weight:800}
+.ring small{position:absolute;left:0;right:0;bottom:30px;text-align:center;font-size:11px;color:var(--text3);font-weight:600}
+@media (max-width:1000px){.hero{grid-template-columns:1fr}}
+/* list rows */
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.dot{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff;font-size:13px;font-weight:800}
+.li .t{font-weight:650}
+.li .d{color:var(--text2);font-size:12.5px}
+/* mode picker */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:800px){.modes{grid-template-columns:1fr}}
+.mode{cursor:pointer;border:1.5px solid var(--line2);border-radius:14px;padding:16px;background:var(--card2);text-align:left;color:var(--text)}
+.mode:hover{border-color:color-mix(in srgb,var(--brand) 60%,var(--line2))}
+.mode.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 9%,var(--card2));box-shadow:0 0 0 3px var(--brandglow)}
+.mode b{display:flex;align-items:center;gap:8px;font-size:15px}
+.mode p{margin:6px 0 0;color:var(--text2);font-size:12.5px}
+.mode .tm{margin-top:10px;font-size:11.5px;color:var(--text3);font-weight:650}
+input.txt{background:var(--card2);border:1px solid var(--line2);border-radius:10px;color:var(--text);padding:9px 12px;font:inherit;min-width:0}
+input.txt:focus{outline:2px solid var(--brandglow);border-color:var(--brand)}
+/* radar */
+.radar{width:150px;height:150px;border-radius:50%;position:relative;flex:none;
+  background:radial-gradient(circle,transparent 34%,color-mix(in srgb,var(--brand) 14%,transparent) 35%,transparent 36%,transparent 64%,color-mix(in srgb,var(--brand) 14%,transparent) 65%,transparent 66%),color-mix(in srgb,var(--brand) 5%,var(--card2));border:1.5px solid color-mix(in srgb,var(--brand) 40%,transparent);overflow:hidden}
+.radar::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 280deg,color-mix(in srgb,var(--brand) 55%,transparent) 360deg);animation:spin 2.2s linear infinite}
+.radar .core{position:absolute;inset:0;display:grid;place-items:center;z-index:1;font-weight:800;font-size:20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.indet{height:6px;border-radius:99px;background:var(--line);overflow:hidden;position:relative}
+.indet::after{content:"";position:absolute;top:0;bottom:0;width:35%;border-radius:99px;background:linear-gradient(90deg,transparent,var(--brand),transparent);animation:slide 1.4s ease-in-out infinite}
+@keyframes slide{from{left:-35%}to{left:100%}}
+/* tables */
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:left;color:var(--text3);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:default}
+table.t th.s{cursor:pointer} table.t th.s:hover{color:var(--text)}
+table.t td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t tr:last-child td{border-bottom:0}
+table.t tr.grp td{background:var(--card2);font-weight:700;font-size:12px;color:var(--text2);letter-spacing:.04em;text-transform:uppercase;padding:7px 10px}
+.num{text-align:right;white-space:nowrap}
+.tbl{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:12px}
+.tbl table.t th{position:sticky;top:0;background:var(--card);z-index:1}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--brand);cursor:pointer;vertical-align:middle}
+/* switch */
+.sw{position:relative;width:42px;height:24px;flex:none;cursor:pointer}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;border-radius:99px;background:var(--line2);transition:.2s}
+.sw span::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+span{background:var(--brand)}
+.sw input:checked+span::after{transform:translateX(18px)}
+.tabs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--card2);border:1px solid var(--line);margin-bottom:16px}
+.tabs button{border:0;background:transparent;color:var(--text2);padding:7px 14px;border-radius:9px;cursor:pointer;font-weight:650;font-size:13px}
+.tabs button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.console{background:#05080c;color:#b9f5d8;font:12px/1.5 ui-monospace,Consolas,monospace;border-radius:10px;padding:12px 14px;white-space:pre-wrap;max-height:240px;overflow:auto;border:1px solid var(--line)}
+.note{padding:11px 14px;border-radius:12px;font-size:13px;border:1px solid color-mix(in srgb,var(--c,var(--info)) 45%,transparent);background:color-mix(in srgb,var(--c,var(--info)) 9%,transparent)}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat .v{font-size:20px;font-weight:800;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.toolcard{display:flex;flex-direction:column;gap:8px}
+.toolcard .ti{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--brand) 13%,transparent);color:var(--brand)}
+.toolcard .ti svg{width:20px;height:20px}
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;align-items:center}
+.timeline li:last-child{border:0}
+.timeline time{color:var(--text3);width:110px;flex:none;font-size:12px}
+.tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font-size:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);display:none;z-index:50;white-space:nowrap}
+.demo{margin-bottom:16px;--c:var(--warn)}
+.empty{padding:30px;text-align:center;color:var(--text3)}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--card2);border:1px solid var(--line2);color:var(--text2);white-space:nowrap}
+.tag.old{color:var(--text);background:color-mix(in srgb,var(--warn) 16%,transparent);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.ellip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:420px}
+</style>
+<script id="pchub-embed">if(window.top!==window)document.documentElement.classList.add("embedded");</script>
+<style>html.embedded aside .logo{display:none!important}</style>
+</head>
+<body>
+<aside>
+  <div class="logo"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#04130d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><span>PC SHIELD<small>Security & cleanup</small></span></div>
+  <nav id="nav"></nav>
+  <div class="sidefoot" id="sidefoot">—</div>
+</aside>
+<main>
+  <div class="note demo" id="demoNote" style="display:none"><b>Preview · simulated data.</b> None of this is from your PC yet. Install PC Shield (double-click <code>install.bat</code>) to scan and clean your real PC.</div>
+  <div class="note demo" id="adminNote" style="display:none;--c:var(--bad)"><b>Not running as administrator.</b> Scans, cleanup and fixes need admin rights. Start PC Shield from its desktop icon.</div>
+
+  <!-- ================= OVERVIEW ================= -->
+  <section class="view" id="v-overview">
+    <div class="hero" id="hero">
+      <svg class="shieldbig" id="heroShield" viewBox="0 0 108 120"></svg>
+      <div><div class="k" id="heroK">Status</div><h2 id="heroTitle">Checking your PC…</h2><p id="heroText">Reading security settings from Windows.</p>
+        <div class="row" style="margin-top:16px">
+          <button class="btn pri lg" id="oneClick">⚡ Scan & clean now</button>
+          <button class="btn" data-go="security">Review issues</button>
+        </div></div>
+      <div class="ring" id="heroRing"></div>
+    </div>
+    <div class="grid" style="margin-top:16px">
+      <div class="card c4"><div class="ch"><div><h3>Antivirus</h3><div class="sub" id="ovAvSub">—</div></div><span id="ovAvPill"></span></div>
+        <div class="stats" id="ovAvStats"></div>
+        <div class="row" style="margin-top:14px"><button class="btn sm" data-go="antivirus">Open antivirus →</button></div></div>
+      <div class="card c4"><div class="ch"><div><h3>Junk files</h3><div class="sub" id="ovJunkSub">Not analyzed yet</div></div></div>
+        <div class="big" id="ovJunk">—</div><div class="faint" id="ovJunk2" style="margin-top:2px">can be cleaned</div>
+        <div class="row" style="margin-top:14px"><button class="btn sm" id="ovAnalyze">Analyze now</button><button class="btn sm" data-go="cleanup">Open cleanup →</button></div></div>
+      <div class="card c4"><div class="ch"><div><h3>Apps</h3><div class="sub">Bloatware and programs you don't use</div></div></div>
+        <div class="stats" id="ovApps"></div>
+        <div class="row" style="margin-top:14px"><button class="btn sm" data-go="apps">Open apps →</button></div></div>
+      <div class="card c7"><div class="ch"><div><h3>Top issues</h3><div class="sub">Fix these to raise your score</div></div><button class="btn sm" data-go="security">All checks</button></div><div id="ovIssues"></div></div>
+      <div class="card c5"><div class="ch"><div><h3>Drives</h3><div class="sub">Free space</div></div></div><div id="ovDisks"></div></div>
+      <div class="card c12"><div class="ch"><div><h3>Recent activity</h3><div class="sub">Scans and cleanups</div></div></div><ul class="timeline" id="ovTimeline"></ul></div>
+    </div>
+  </section>
+
+  <!-- ================= ANTIVIRUS ================= -->
+  <section class="view" id="v-antivirus">
+    <div class="note" id="avThird" style="display:none;margin-bottom:16px"></div>
+    <div class="grid">
+      <div class="card c8">
+        <div class="ch"><div><h3>Virus scan</h3><div class="sub">Powered by Microsoft Defender, the antivirus built into Windows</div></div><span id="avPill"></span></div>
+        <div id="avIdle">
+          <div class="modes" id="avModes"></div>
+          <div class="row" id="avCustom" style="margin-top:14px;display:none">
+            <input class="txt" id="avPath" placeholder="Folder or drive to scan, e.g. C:\Users\You\Downloads" style="flex:1">
+            <button class="btn" id="avBrowse">Browse…</button>
+            <button class="btn sm" data-path="downloads">Downloads</button><button class="btn sm" data-path="desktop">Desktop</button>
+          </div>
+          <div class="row" style="margin-top:18px"><button class="btn pri lg" id="avStart">Start scan</button><span class="faint" id="avHint"></span></div>
+        </div>
+        <div id="avRun" style="display:none">
+          <div class="row" style="gap:24px;align-items:center"><div class="radar"><div class="core" id="avElapsed">0:00</div></div>
+            <div style="flex:1;min-width:220px"><div class="k" id="avRunKind">Quick scan</div><div class="big" style="font-size:22px">Scanning your PC…</div>
+              <p class="muted" id="avRunText" style="margin:6px 0 14px">You can keep using your PC while it scans.</p>
+              <div class="indet"></div>
+              <div class="row" style="margin-top:16px"><button class="btn danger" id="avCancel">Cancel scan</button></div></div></div>
+        </div>
+        <div id="avResult" style="display:none;margin-top:18px"></div>
+      </div>
+      <div class="card c4">
+        <h3>Protection</h3><div class="sub">Live status from Windows Security</div>
+        <div id="avProt" style="margin-top:10px"></div>
+        <div class="row" style="margin-top:14px"><button class="btn" id="avUpdate">Update definitions</button><button class="btn sm" data-open="security">Windows Security</button></div>
+        <div class="faint" id="avUpdMsg" style="margin-top:8px;font-size:12px"></div>
+      </div>
+      <div class="card c12">
+        <div class="ch"><div><h3>Threat history</h3><div class="sub">Everything Defender has caught on this PC</div></div><div class="row" style="gap:8px"><button class="btn sm" id="thHide">Hide resolved</button><button class="btn sm" id="thUnhide"></button><button class="btn danger sm" id="thRemove">Remove active threats</button></div></div>
+        <div id="thTable"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CLEANUP ================= -->
+  <section class="view" id="v-cleanup">
+    <div class="grid">
+      <div class="card c12">
+        <div class="ch"><div><h3>PC cleanup</h3><div class="sub">Analyze first. Nothing is deleted until you review the list and press Clean.</div></div><span class="pill" style="--c:var(--ok)"><i>✓</i>Passwords, history & your files are never touched</span></div>
+        <div class="modes" id="clModes"></div>
+        <div class="row" style="margin-top:16px"><button class="btn pri lg" id="clAnalyze">Analyze</button><span class="faint" id="clHint"></span></div>
+        <div id="clProgress" style="display:none;margin-top:18px"><div class="row"><b id="clPhase">Analyzing…</b><span class="faint" id="clCur"></span></div><div class="bar" style="height:8px;margin-top:8px"><span id="clBar" style="width:0;background:var(--brand)"></span></div></div>
+        <div id="clResults" style="margin-top:18px"></div>
+      </div>
+      <div class="card c7">
+        <div class="ch"><div><h3>Large files</h3><div class="sub">Your biggest files (500 MB and up), not counting apps and games</div></div><button class="btn" id="lgFind">Find large files</button></div>
+        <div id="lgList"><div class="empty">Click <b>Find large files</b> to see what's eating your space.</div></div>
+      </div>
+      <div class="card c5">
+        <div class="ch"><div><h3>Space freed</h3><div class="sub">Each cleanup you've run</div></div><span class="big" style="font-size:20px" id="frTotal">—</span></div>
+        <div id="frChart"></div>
+        <div class="row" style="margin-top:14px"><button class="btn sm" data-open="storage">Storage settings</button><button class="btn sm" data-open="diskcleanup">Windows Disk Cleanup</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= APPS ================= -->
+  <section class="view" id="v-apps">
+    <div class="note" style="margin-bottom:16px;--c:var(--info)"><b>Tip:</b> create a restore point before removing apps, so you can undo anything. <button class="btn sm" style="margin-left:8px" data-tool="restore">Create restore point</button></div>
+    <div class="tabs" id="appTabs"><button data-t="bloat" class="on">Bloatware</button><button data-t="unused">Least used</button><button data-t="all">All programs</button></div>
+    <div class="card" id="appBloat">
+      <div class="ch"><div><h3>Pre-installed bloatware</h3><div class="sub">Apps that came with Windows or your PC. Removing them is safe, and any of them can be reinstalled from the Microsoft Store.</div></div>
+        <div class="row"><button class="btn sm" id="blAll">Select all</button><button class="btn danger" id="blRemove" disabled>Remove selected</button></div></div>
+      <div id="blList"></div>
+      <div class="faint" style="margin-top:12px;font-size:12px">Xbox, Game Bar and gaming services are never listed here. You need them for Game Pass, captures and some games.</div>
+    </div>
+    <div class="card" id="appUnused" style="display:none">
+      <div class="ch"><div><h3>Programs you haven't used in a while</h3><div class="sub">Based on when Windows last recorded each program running. Click Uninstall to open that program's own uninstaller.</div></div></div>
+      <div id="unList"></div>
+    </div>
+    <div class="card" id="appAll" style="display:none">
+      <div class="ch"><div><h3>All installed programs</h3><div class="sub" id="apCount">—</div></div><div class="row"><input class="txt" id="apSearch" placeholder="Search programs…" style="width:240px"><button class="btn sm" data-open="apps">Windows Apps settings</button></div></div>
+      <div id="apList"></div>
+    </div>
+    <div class="faint" id="appMsg" style="margin-top:10px"></div>
+  </section>
+
+  <!-- ================= STARTUP ================= -->
+  <section class="view" id="v-startup">
+    <div class="grid">
+      <div class="card c12">
+        <div class="ch"><div><h3>Startup apps</h3><div class="sub" id="suSub">—</div></div><button class="btn sm" data-open="taskmgr">Open Task Manager</button></div>
+        <div id="suList"></div>
+        <div class="faint" style="margin-top:12px;font-size:12px">Turning an app off here only stops it opening at login, the same as Task Manager's Startup tab. Nothing is uninstalled, and you can switch it back on any time.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SECURITY ================= -->
+  <section class="view" id="v-security">
+    <div class="grid">
+      <div class="card c8"><div class="ch"><div><h3>Security checklist</h3><div class="sub" id="seSub">—</div></div><button class="btn sm" id="seRefresh">Re-check</button></div><div id="seList"></div></div>
+      <div class="card c4"><h3>Security score</h3><div class="sub">Weighted by how much each item protects you</div><div style="display:grid;place-items:center;margin:16px 0"><div class="ring" id="seRing" style="width:150px;height:150px"></div></div>
+        <div class="k" style="margin-top:6px">Antivirus products</div><div id="seProducts" style="margin-top:6px"></div>
+        <div class="k" style="margin-top:14px">This PC</div><div class="muted" id="seOs" style="margin-top:4px;font-size:13px">—</div></div>
+    </div>
+  </section>
+
+  <!-- ================= TOOLS ================= -->
+  <section class="view" id="v-tools">
+    <div class="grid" id="toolGrid"></div>
+    <div class="card" style="margin-top:16px"><div class="ch"><div><h3 id="toolOutT">Output</h3><div class="sub" id="toolOutS">Run a tool to see its results here</div></div></div><div class="console" id="toolOut">Ready.</div></div>
+  </section>
+</main>
+<div class="tip" id="tip"></div>
+
+<script>
+const TOKEN="__PCSHIELD_TOKEN__";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const B=b=>{ if(b==null) return "–"; const u=["B","KB","MB","GB","TB"]; let i=0; b=+b; while(b>=1024&&i<4){b/=1024;i++;} return (i>=2?b.toFixed(b<10?1:0):Math.round(b))+" "+u[i]; };
+const ago=ts=>{ if(!ts) return "never"; const s=Date.now()/1000-ts; if(s<90) return "just now"; if(s<3600) return Math.round(s/60)+" min ago"; if(s<86400) return Math.round(s/3600)+" h ago"; const d=Math.round(s/86400); return d<60? d+" day"+(d>1?"s":"")+" ago" : Math.round(d/30)+" months ago"; };
+const dur=s=>{ s=Math.max(0,s|0); const h=s/3600|0,m=(s%3600)/60|0; return h? `${h}:${String(m).padStart(2,"0")}:${String(s%60).padStart(2,"0")}` : `${m}:${String(s%60).padStart(2,"0")}`; };
+const dt=ts=>new Date(ts*1000).toLocaleString([], {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
+const pill=(c,i,t)=>`<span class="pill" style="--c:var(--${c})"><i>${i}</i>${t}</span>`;
+const IC={
+ overview:'<path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+ antivirus:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/>',
+ cleanup:'<path d="M3 21l6-6"/><path d="M14 4l6 6-8 8-6-6z"/><path d="M14 4l2-2 6 6-2 2"/>',
+ apps:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ startup:'<path d="M12 2v10"/><path d="M5.6 6.6a9 9 0 1 0 12.8 0"/>',
+ security:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+ tools:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'};
+const svgI=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+const VIEWS=[["overview","Overview"],["antivirus","Antivirus"],["cleanup","Cleanup"],["apps","Apps & bloatware"],["startup","Startup apps"],["security","Security checklist"],["tools","Repair tools"]];
+const TITLES={overview:["Overview","Your PC's security and cleanliness at a glance"],antivirus:["Antivirus","Scan for viruses and malware"],cleanup:["Cleanup","Free up space by removing junk files"],
+  apps:["Apps & bloatware","Remove pre-installed junk and programs you don't use"],startup:["Startup apps","Choose what opens when you log in. Fewer apps means a faster boot"],
+  security:["Security checklist","Windows settings that keep you safe"],tools:["Repair tools","Fix common Windows problems"]};
+let VIEW=localStorage.getItem("pcs-view")||"overview", S=null, MOCK=false;
+let AVMODE="quick", CLMODE="quick", APPTAB="bloat", APSORT="last_used", BLSEL=new Set(), CLSEL=null;
+
+/* ---------------- navigation */
+function buildNav(){ $("nav").innerHTML=VIEWS.map(([k,l],i)=>(i==5?'<div class="sep"></div>':"")+`<a data-v="${k}" class="${k==VIEW?"on":""}">${svgI(k)}<span class="lbl">${l}</span><span class="badge" id="bd-${k}" style="display:none"></span></a>`).join("");
+  $("nav").onclick=e=>{const a=e.target.closest("a"); if(a) go(a.dataset.v);}; }
+function go(v){ VIEW=v; localStorage.setItem("pcs-view",v); document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v==v));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id=="v-"+v)); scrollTo(0,0); render(); }
+document.addEventListener("click",e=>{ const g=e.target.closest("[data-go]"); if(g) go(g.dataset.go);
+  const o=e.target.closest("[data-open]"); if(o) post("/api/open",{target:o.dataset.open});
+  const t=e.target.closest("[data-tool]"); if(t) runTool(t.dataset.tool); });
+
+/* ---------------- API (falls back to a simulated PC when opened as a plain file) */
+async function post(path,body={}){
+  if(MOCK) return Mock.post(path,body);
+  const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-Token":TOKEN},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({})); if(!r.ok&&j.error) alert(j.error); setTimeout(poll,250); return j;
+}
+async function poll(){
+  try{ S = MOCK? Mock.state() : await (await fetch("/api/state",{cache:"no-store"})).json(); render(); }
+  catch(e){ if(!S){ MOCK=true; $("demoNote").style.display="block"; S=Mock.state(); render(); } }
+}
+
+/* ---------------- shared bits */
+function ring(el,score,size=120){
+  const r=size/2-10, c=2*Math.PI*r, col= score==null? css("--text3") : score>=85? css("--ok") : score>=65? css("--warn") : css("--bad");
+  el.innerHTML=`<svg width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${css("--line")}" stroke-width="11"/>
+   <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${c*(score||0)/100} ${c}" transform="rotate(-90 ${size/2} ${size/2})" style="transition:stroke-dasharray .8s"/></svg>
+   <b style="font-size:${size/4}px">${score??"…"}</b><small style="bottom:${size*0.24}px">/ 100</small>`;
+}
+function shield(el,state){ const col=state=="ok"?css("--ok"):state=="warn"?css("--warn"):state=="bad"?css("--bad"):css("--text3");
+  const mark=state=="ok"?'<path d="M36 60l12 12 24-26" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':state=="load"?'':'<path d="M54 36v30" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="54" cy="82" r="5" fill="#fff"/>';
+  el.innerHTML=`<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="${col}" stop-opacity=".7"/></linearGradient></defs>
+   <path d="M54 4l46 16v34c0 28-20 52-46 62C28 106 8 82 8 54V20z" fill="url(#sg)" style="filter:drop-shadow(0 10px 24px ${col}55)"/>${mark}`; }
+function modes(el,list,cur,cb){ el.innerHTML=list.map(m=>`<button class="mode ${m.id==cur?"on":""}" data-m="${m.id}"><b>${m.icon} ${m.name}</b><p>${m.desc}</p><div class="tm">${m.time}</div></button>`).join("");
+  el.onclick=e=>{const b=e.target.closest(".mode"); if(b) cb(b.dataset.m);}; }
+function hoverTips(el){ el.onmousemove=e=>{const t=e.target.closest("[data-tip]"),tip=$("tip"); if(!t){tip.style.display="none";return;} tip.innerHTML=t.dataset.tip; tip.style.display="block"; tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-10)+"px"; tip.style.top=(e.clientY+14)+"px";}; el.onmouseleave=()=>$("tip").style.display="none"; }
+
+/* ---------------- render */
+function render(){
+  if(!S) return;
+  const t=TITLES[VIEW]; document.title="PC Shield · "+t[0];
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id=="v-"+VIEW));
+  if(!document.querySelector(".topline")){ const d=document.createElement("div"); d.className="topline"; d.innerHTML=`<div><h1 id="pgT"></h1><p id="pgS"></p></div><div class="row"><span class="faint" id="pgHost"></span><button class="btn sm" id="themeBtn">◐ Theme</button></div>`; $("demoNote").before(d);
+    $("themeBtn").onclick=()=>{const r=document.documentElement; r.dataset.theme=r.dataset.theme=="light"?"dark":"light"; localStorage.setItem("pcs-theme",r.dataset.theme); render();}; }
+  $("pgT").textContent=t[0]; $("pgS").textContent=t[1]; $("pgHost").textContent=S.host||"";
+  $("adminNote").style.display= (!MOCK && !S.admin)?"block":"none";
+  const sec=S.security||{}, issues=(sec.items||[]).filter(i=>!i.ok&&!i.info), th=(S.threats||[]).filter(x=>x.active);
+  const setBadge=(k,n)=>{const b=$("bd-"+k); if(b){b.style.display=n?"":"none"; b.textContent=n;}};
+  setBadge("security",issues.length); setBadge("antivirus",th.length);
+  $("sidefoot").innerHTML= sec.score==null? "Checking security…" : `<div class="k">Security score</div><div style="font-size:22px;font-weight:800;margin:2px 0">${sec.score}<span class="faint" style="font-size:13px"> / 100</span></div>${S.scan.running?"🛡 Scan running…":S.clean.phase=="cleaning"?"🧹 Cleaning…":"All quiet"}`;
+  ({overview:rOverview,antivirus:rAntivirus,cleanup:rCleanup,apps:rApps,startup:rStartup,security:rSecurity,tools:rTools})[VIEW]();
+}
+
+function rOverview(){
+  const sec=S.security, issues=(sec.items||[]).filter(i=>!i.ok&&!i.info), th=(S.threats||[]).filter(x=>x.active);
+  const st= sec.score==null?"load": th.length||issues.some(i=>i.pts>=15)?"bad": issues.length?"warn":"ok";
+  shield($("heroShield"),st); ring($("heroRing"),sec.score);
+  $("hero").style.setProperty("--hc", st=="ok"?css("--ok"):st=="warn"?css("--warn"):st=="bad"?css("--bad"):css("--text3"));
+  $("heroK").textContent= st=="load"?"Checking":"Status";
+  $("heroTitle").textContent= st=="load"?"Checking your PC…": th.length?`${th.length} active threat${th.length>1?"s":""} found`: st=="ok"?"Your PC is protected": issues.some(i=>i.pts>=15)?"Your PC is at risk":"Almost there: a few things to fix";
+  $("heroText").textContent= st=="load"?"Reading security settings from Windows.": th.length?"Go to Antivirus and remove them now.": st=="ok"?"Antivirus, firewall and updates are all in good shape. Run a cleanup now and then to keep things tidy.": `${issues.length} setting${issues.length>1?"s":""} could be safer. Each one can be fixed in a click under Security checklist.`;
+  $("oneClick").disabled=S.scan.running||["analyzing","cleaning"].includes(S.clean.phase)||!sec.defender_usable&&!MOCK;
+  $("oneClick").textContent= S.scan.running? "Scanning…" : "⚡ Quick scan + analyze junk";
+  const d=sec.defender||{};
+  $("ovAvSub").textContent= sec.defender_usable? "Microsoft Defender" : ((sec.products||[]).find(p=>p.on)||{}).name || "—";
+  $("ovAvPill").innerHTML= (d.realtime||(sec.products||[]).some(p=>p.on))? pill("ok","✓","Active") : pill("bad","!","Off");
+  const last=Math.max(d.quick_ts||0,d.full_ts||0);
+  $("ovAvStats").innerHTML=`<div class="stat"><div class="k">Last scan</div><div class="v" style="font-size:16px">${S.scan.running?"Running…":ago(last)}</div></div><div class="stat"><div class="k">Definitions</div><div class="v" style="font-size:16px">${ago(d.defs_ts)}</div></div><div class="stat"><div class="k">Threats</div><div class="v" style="font-size:16px">${th.length? `<span style="color:var(--bad)">${th.length} active</span>`:"None active"}</div></div>`;
+  const c=S.clean, tot=(c.cats||[]).reduce((a,x)=>a+(x.in_mode?x.size:0),0);
+  $("ovJunk").textContent= c.phase=="analyzing"? "Analyzing…" : c.cats&&c.cats.length? B(c.phase=="done"?(c.cats||[]).filter(x=>x.checked).reduce((a,x)=>a+x.size,0):tot) : "—";
+  $("ovJunkSub").textContent= c.phase=="done"? `Freed ${B(c.freed)} ${ago(c.finished)}` : c.cats&&c.cats.length? `Found by the ${c.mode} analysis` : "Not analyzed yet";
+  $("ovAnalyze").disabled=["analyzing","cleaning"].includes(c.phase);
+  const A=S.apps||{}, unused=(A.programs||[]).filter(p=>p.last_used&&Date.now()/1000-p.last_used>180*86400);
+  $("ovApps").innerHTML=`<div class="stat"><div class="k">Bloatware</div><div class="v">${A.loading&&!A.ts?"…":(A.bloat||[]).length}</div></div><div class="stat"><div class="k">Unused 6+ months</div><div class="v">${A.loading&&!A.ts?"…":unused.length}</div></div><div class="stat"><div class="k">Startup apps on</div><div class="v">${(S.startup||[]).filter(x=>x.enabled).length}</div></div>`;
+  $("ovIssues").innerHTML= issues.length? issues.sort((a,b)=>b.pts-a.pts).slice(0,4).map(issueRow).join("") : `<div class="empty">${sec.score==null?"Checking…":"✓ No issues. Everything important is switched on."}</div>`;
+  $("ovDisks").innerHTML=(S.disks||[]).map(x=>`<div style="margin-bottom:12px"><div class="row" style="font-size:13px"><b>${esc(x.name)}</b><span class="spacer"></span><span class="muted">${B(x.free)} free of ${B(x.total)}</span></div><div class="bar" style="margin-top:6px"><span style="width:${x.pct}%;background:${x.pct>92?"var(--bad)":x.pct>80?"var(--warn)":"var(--brand)"}"></span></div></div>`).join("")||`<div class="empty">—</div>`;
+  const ev=[...(S.history.scans||[]).map(s=>({ts:s.ts,ic:"🛡",t:`${cap(s.kind)} scan: ${s.error?esc(s.error):s.threats?`<b style="color:var(--bad)">${s.threats} threat(s) found</b>`:"no threats found"} <span class="faint">(${dur(s.duration)})</span>`})),
+    ...(S.history.cleanups||[]).map(c=>({ts:c.ts,ic:"🧹",t:`${cap(c.mode||"custom")} cleanup freed <b>${B(c.freed)}</b> <span class="faint">(${c.files.toLocaleString()} files)</span>`}))].sort((a,b)=>b.ts-a.ts).slice(0,6);
+  $("ovTimeline").innerHTML= ev.map(e=>`<li><time>${dt(e.ts)}</time><span>${e.ic}</span><span>${e.t}</span></li>`).join("") || `<li class="faint">Nothing yet. Run your first scan or cleanup.</li>`;
+}
+const cap=s=>s? s[0].toUpperCase()+s.slice(1):s;
+function issueRow(i){ return `<div class="li"><div class="dot" style="background:${i.ok?"var(--ok)":i.info?"var(--info)":i.pts>=15?"var(--bad)":"var(--warn)"}">${i.ok?"✓":i.info?"i":"!"}</div><div style="flex:1;min-width:0"><div class="t">${esc(i.name)}</div><div class="d">${esc(i.detail)}</div></div>${i.fix&&!i.ok?`<button class="btn sm ${i.pts>=15?"pri":""}" onclick="post('/api/fix',{id:'${i.fix}'})">${esc(i.fixlabel||"Fix")}</button>`:""}</div>`; }
+
+const AVM=[{id:"quick",icon:"⚡",name:"Quick scan",desc:"Checks the places malware usually hides: running programs, startup items and system folders.",time:"About 2–10 minutes"},
+ {id:"full",icon:"🔍",name:"Full scan",desc:"Checks every file on every drive. Best if you think something got in.",time:"30 minutes to a few hours"},
+ {id:"custom",icon:"📁",name:"Custom scan",desc:"Pick a folder, drive or USB stick, for example your Downloads folder.",time:"Depends on size"}];
+function rAntivirus(){
+  const sec=S.security, d=sec.defender||{}, sc=S.scan;
+  const third=(sec.products||[]).filter(p=>p.on&&!/defender/i.test(p.name||""));
+  $("avThird").style.display= (!sec.defender_usable&&sec.ts&&!MOCK)?"block":"none";
+  if(!sec.defender_usable) $("avThird").innerHTML= third.length? `<b>${esc(third[0].name)} is your active antivirus.</b> Windows only lets one antivirus run, so scans must be started from ${esc(third[0].name)}'s own app. Everything else in PC Shield still works.`:`<b>Microsoft Defender isn't running.</b> Open Windows Security to turn it on.`;
+  $("avPill").innerHTML= d.realtime? pill("ok","✓","Real-time protection on") : third.length? pill("ok","✓",esc(third[0].name)) : pill("bad","!","Protection off");
+  $("avIdle").style.display=sc.running?"none":"block"; $("avRun").style.display=sc.running?"block":"none";
+  if(!sc.running){ modes($("avModes"),AVM,AVMODE,m=>{AVMODE=m;render();}); $("avCustom").style.display=AVMODE=="custom"?"flex":"none";
+    $("avStart").disabled=!sec.defender_usable&&!MOCK; $("avStart").textContent=`Start ${AVM.find(m=>m.id==AVMODE).name.toLowerCase()}`;
+    $("avHint").textContent= AVMODE=="full"?"Tip: plug in your charger and leave the PC on.":""; }
+  else { $("avElapsed").textContent=dur(Date.now()/1000-sc.started); $("avRunKind").textContent=cap(sc.kind)+" scan"+(sc.path?" · "+sc.path:""); }
+  const r=sc.result;
+  $("avResult").style.display= r&&!sc.running?"block":"none";
+  if(r&&!sc.running) $("avResult").innerHTML= sc.error? `<div class="note" style="--c:var(--warn)"><b>${esc(sc.error)}</b></div>` : r.threats.length?
+    `<div class="note" style="--c:var(--bad)"><b>${r.threats.length} threat(s) found</b> in ${dur(r.duration)}. Defender has blocked them. Press <b>Remove active threats</b> below to delete them.</div>` :
+    `<div class="note" style="--c:var(--ok)"><b>✓ No threats found.</b> ${cap(sc.kind)} scan finished in ${dur(r.duration)}.</div>`;
+  const last=(k)=>d[k]?ago(d[k]):"never";
+  $("avProt").innerHTML=[["Real-time protection",d.realtime],["Behaviour monitoring",d.behavior],["Tamper protection",d.tamper]].map(([n,v])=>`<div class="li" style="padding:9px 0"><div class="dot" style="background:${v?"var(--ok)":"var(--bad)"};width:22px;height:22px;font-size:11px">${v?"✓":"!"}</div><span style="flex:1">${n}</span><b>${v?"On":v===false?"Off":"–"}</b></div>`).join("")+
+    `<div class="stats" style="margin-top:10px"><div class="stat"><div class="k">Definitions</div><div class="v" style="font-size:15px">${ago(d.defs_ts)}</div><div class="faint" style="font-size:11px">${esc(d.defs_ver||"")}</div></div><div class="stat"><div class="k">Last quick / full</div><div class="v" style="font-size:15px">${last("quick_ts")}</div><div class="faint" style="font-size:11px">full: ${last("full_ts")}</div></div></div>`;
+  $("avUpdate").disabled=sc.updating; $("avUpdate").textContent=sc.updating?"Updating…":"Update definitions"; $("avUpdMsg").textContent=sc.update_msg||"";
+  const ALL=S.threats||[], T=ALL.filter(x=>!x.hidden).sort((a,b)=>(b.active?1:0)-(a.active?1:0)||(b.ts||0)-(a.ts||0));
+  const nAct=ALL.filter(x=>x.active).length, nRes=T.filter(x=>!x.active).length, nHid=ALL.filter(x=>x.hidden).length;
+  $("thRemove").style.display= nAct?"":"none"; $("thRemove").disabled=sc.removing;
+  $("thHide").style.display= nRes?"":"none"; $("thUnhide").style.display= nHid?"":"none"; $("thUnhide").textContent=`Show ${nHid} hidden`;
+  const sevC={Severe:"bad",High:"bad",Moderate:"serious",Low:"warn"};
+  const seenNote=new Set(); T.forEach(x=>{ x._note= x.note&&!seenNote.has(x.name)? x.note : null; if(x.note) seenNote.add(x.name); });
+  const summary= !ALL.length? "" : nAct? `<div class="note" style="--c:var(--bad);margin-bottom:12px"><b>${nAct} active threat${nAct>1?"s":""}</b>: still on this PC. Press <b>Remove active threats</b>.</div>`
+    : `<div class="note" style="--c:var(--ok);margin-bottom:12px"><b>✓ Nothing active. Your PC is clean.</b> ${T.length?`Everything below was already quarantined, removed or is gone. Defender keeps this history forever, so it stays listed${nRes?"; press <b>Hide resolved</b> to tidy it up":""}.`:"Past detections are hidden."}</div>`;
+  $("thTable").innerHTML= summary + (T.length? `<div class="tbl"><table class="t"><tr><th>When</th><th>Threat</th><th>Severity</th><th>Status</th><th>File</th></tr>${T.map(x=>`<tr style="${x.active?"":"opacity:.82"}"><td style="white-space:nowrap">${dt(x.ts)}</td><td><b>${esc(x.name||"Unknown")}</b>${x._note?`<div class="faint" style="font-size:11.5px;max-width:380px;white-space:normal;margin-top:2px">${esc(x._note)}</div>`:""}</td><td>${pill(sevC[x.severity_txt]||"text3","!",esc(x.severity_txt))}</td><td>${x.active?pill("bad","!","Active · "+esc(x.status_txt)):pill("ok","✓","Resolved · "+esc(x.resolved_txt||x.status_txt))}</td><td class="faint"><div class="ellip" title="${esc((x.files||[]).join("\n"))}">${esc((x.files||[])[0]||"")}</div>${x.file_check?`<div style="font-size:11px;color:${x.file_check=="file is gone"?"var(--ok)":"var(--bad)"}">${x.file_check=="file is gone"?"✓ ":"! "}${esc(x.file_check)}</div>`:""}</td></tr>`).join("")}</table></div>`
+   : ALL.length? "" : `<div class="empty">✓ No threats have ever been found on this PC.</div>`);
+}
+
+const CLM=[{id:"quick",icon:"⚡",name:"Quick clean",desc:"Temp files, browser and app caches, crash dumps and the Recycle Bin. Safe for everyday use.",time:"Analyzes in seconds"},
+ {id:"full",icon:"🧽",name:"Full clean",desc:"Everything in Quick, plus Windows Update leftovers, update sharing cache, old logs and Spotify / Teams caches.",time:"Takes about a minute"},
+ {id:"custom",icon:"🎛",name:"Custom clean",desc:"Choose exactly what to clean, including the GPU shader cache.",time:"You pick the categories"}];
+function rCleanup(){
+  const c=S.clean, busy=["analyzing","cleaning"].includes(c.phase);
+  modes($("clModes"),CLM,CLMODE,m=>{CLMODE=m;CLSEL=null;render();});
+  $("clAnalyze").disabled=busy; $("clAnalyze").textContent= c.cats&&c.cats.length&&c.mode==CLMODE&&!busy? "Analyze again":"Analyze";
+  $("clHint").textContent= c.phase=="ready"&&c.mode!=CLMODE? "Click Analyze to see results for this mode." : "";
+  $("clProgress").style.display=busy?"block":"none";
+  if(busy){ $("clPhase").textContent=c.phase=="analyzing"?"Analyzing…":"Cleaning…"; $("clCur").textContent=c.current||""; $("clBar").style.width=(c.progress*100)+"%"; }
+  const cats=c.cats||[];
+  if(!cats.length){ $("clResults").innerHTML=""; }
+  else{
+    if(CLSEL==null||c.phase=="done") CLSEL=new Set(cats.filter(x=>x.checked).map(x=>x.id));
+    const sel=cats.filter(x=>CLSEL.has(x.id)), tot=sel.reduce((a,x)=>a+x.size,0), files=sel.reduce((a,x)=>a+x.files,0);
+    const groups=[...new Set(cats.map(x=>x.group))];
+    const done= c.phase=="done"? `<div class="note" style="--c:var(--ok);margin-bottom:14px"><b>✓ Freed ${B(c.freed)}</b> by removing ${c.deleted.toLocaleString()} files.${c.skipped?` ${c.skipped.toLocaleString()} files were in use and were left alone; that's normal.`:""}</div>`:"";
+    $("clResults").innerHTML= done+`<div class="tbl" style="max-height:none"><table class="t"><tr><th style="width:36px"></th><th>What</th><th class="num">Files</th><th class="num">Size</th></tr>${groups.map(g=>`<tr class="grp"><td colspan="4">${g}</td></tr>`+cats.filter(x=>x.group==g).map(x=>`<tr style="${x.files?"":"opacity:.45"}"><td><input type="checkbox" data-c="${x.id}" ${CLSEL.has(x.id)?"checked":""} ${x.files&&!busy?"":"disabled"}></td><td><b>${esc(x.name)}</b><div class="faint" style="font-size:12px">${esc(x.desc)}${x.warn?` <span style="color:var(--warn)">· ${esc(x.warn)}</span>`:""}</div></td><td class="num muted">${x.files.toLocaleString()}</td><td class="num"><b>${B(x.size)}</b></td></tr>`).join("")).join("")}</table></div>
+     <div class="row" style="margin-top:16px"><div><div class="k">Selected</div><div class="big" style="font-size:24px">${B(tot)} <span class="faint" style="font-size:13px;font-weight:600">· ${files.toLocaleString()} files</span></div></div><span class="spacer"></span><button class="btn pri lg" id="clGo" ${busy||!sel.length?"disabled":""}>🧹 Clean ${B(tot)}</button></div>`;
+    $("clResults").querySelectorAll("input[data-c]").forEach(i=>i.onchange=()=>{ i.checked?CLSEL.add(i.dataset.c):CLSEL.delete(i.dataset.c); render(); });
+    const g=$("clGo"); if(g) g.onclick=()=>{ if(CLSEL.has("recycle")&&!confirm("This also empties your Recycle Bin. Continue?")) return; post("/api/clean",{ids:[...CLSEL]}); };
+  }
+  const L=S.large||{};
+  $("lgFind").disabled=L.running; $("lgFind").textContent=L.running?`Searching… ${(L.scanned||0).toLocaleString()} files`:L.ts?"Search again":"Find large files";
+  if(L.ts&&!L.running){
+    const od=L.old_downloads;
+    $("lgList").innerHTML=(od&&od.files?`<div class="note" style="--c:var(--info);margin-bottom:12px">📥 Your Downloads folder has <b>${B(od.size)}</b> in ${od.files} files you haven't touched for 90+ days. <button class="btn sm" style="margin-left:6px" onclick="post('/api/reveal',{path:${esc(JSON.stringify(od.path))}})">Open Downloads</button></div>`:"")+
+     (L.files.length? `<div class="tbl" style="max-height:420px"><table class="t"><tr><th>File</th><th class="num">Size</th><th>Changed</th><th></th></tr>${L.files.map(f=>`<tr><td><b>${esc(f.path.split(/[\\/]/).pop())}</b><div class="faint ellip" style="font-size:11.5px;max-width:250px" title="${esc(f.path)}">${esc(f.path)}</div></td><td class="num"><b>${B(f.size)}</b></td><td class="muted" style="white-space:nowrap">${ago(f.mtime)}</td><td class="num" style="white-space:nowrap"><button class="btn sm" data-rv="${esc(f.path)}">Show</button> <button class="btn sm danger" data-rm="${esc(f.path)}" title="Move to Recycle Bin">🗑</button></td></tr>`).join("")}</table></div>` : `<div class="empty">No files over 500 MB in your folders. Nice and tidy.</div>`);
+    $("lgList").querySelectorAll("[data-rv]").forEach(b=>b.onclick=()=>post("/api/reveal",{path:b.dataset.rv}));
+    $("lgList").querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ if(confirm("Move this file to the Recycle Bin?\n\n"+b.dataset.rm)) post("/api/large/delete",{path:b.dataset.rm}); });
+  }
+  const H=(S.history.cleanups||[]).slice(-12), el=$("frChart");
+  $("frTotal").textContent=B((S.history.cleanups||[]).reduce((a,x)=>a+x.freed,0));
+  if(!H.length){ el.innerHTML=`<div class="empty">Your cleanups will show up here.</div>`; }
+  else{ const W=el.clientWidth||400, Hh=180, mx=Math.max(...H.map(x=>x.freed),1), bw=(W-40)/H.length;
+    el.innerHTML=`<svg width="${W}" height="${Hh+22}">${[0,.5,1].map(f=>`<line x1="40" x2="${W}" y1="${Hh-f*Hh+4}" y2="${Hh-f*Hh+4}" stroke="${css("--line")}"/><text x="34" y="${Hh-f*Hh+8}" text-anchor="end" font-size="10" fill="${css("--text3")}">${B(mx*f)}</text>`).join("")}
+     ${H.map((x,i)=>{const h=Math.max(2,x.freed/mx*Hh), w=Math.min(28,bw*.6), xx=40+i*bw+(bw-w)/2; return `<path d="M${xx} ${Hh+4} V${Hh+4-h+4} q0 -4 4 -4 h${w-8} q4 0 4 4 V${Hh+4}Z" fill="${css("--brand")}" data-tip="${dt(x.ts)}<br>${cap(x.mode||"")} clean · <b>${B(x.freed)}</b>"/>`;}).join("")}
+     <text x="40" y="${Hh+20}" font-size="10" fill="${css("--text3")}">${dt(H[0].ts)}</text><text x="${W}" y="${Hh+20}" text-anchor="end" font-size="10" fill="${css("--text3")}">${dt(H[H.length-1].ts)}</text></svg>`; hoverTips(el); }
+}
+
+function rApps(){
+  const A=S.apps||{}; document.querySelectorAll("#appTabs button").forEach(b=>b.classList.toggle("on",b.dataset.t==APPTAB));
+  $("appBloat").style.display=APPTAB=="bloat"?"":"none"; $("appUnused").style.display=APPTAB=="unused"?"":"none"; $("appAll").style.display=APPTAB=="all"?"":"none";
+  $("appMsg").textContent=A.msg||"";
+  const loading=A.loading&&!A.ts;
+  const bl=A.bloat||[];
+  $("blList").innerHTML= loading? `<div class="empty">Looking for bloatware…</div>` : bl.length? `<div class="tbl"><table class="t"><tr><th style="width:36px"></th><th>App</th><th>What it is</th><th class="num">Size</th></tr>${bl.map(b=>`<tr><td><input type="checkbox" data-b="${esc(b.name)}" ${BLSEL.has(b.name)?"checked":""} ${A.busy?"disabled":""}></td><td><b>${esc(b.label)}</b><div class="faint" style="font-size:11.5px">${esc(b.name)}</div></td><td class="muted">${esc(b.why)}</td><td class="num">${b.size?B(b.size):"–"}</td></tr>`).join("")}</table></div>`
+    : `<div class="empty">✓ No known bloatware found. Your PC is already clean.</div>`;
+  $("blList").querySelectorAll("[data-b]").forEach(i=>i.onchange=()=>{i.checked?BLSEL.add(i.dataset.b):BLSEL.delete(i.dataset.b); render();});
+  $("blRemove").disabled=!BLSEL.size||!!A.busy; $("blRemove").textContent= A.busy? "Removing…" : `Remove selected (${BLSEL.size})`;
+  const P=A.programs||[], now=Date.now()/1000;
+  const uninstallBtn=p=>`<button class="btn sm danger" data-u="${p.id}" ${A.busy?"disabled":""}>Uninstall</button>`;
+  const lastTag=p=> !p.last_used? `<span class="tag">Unknown</span>` : now-p.last_used>365*86400? `<span class="tag old">${ago(p.last_used)}</span>` : now-p.last_used>180*86400? `<span class="tag old">${ago(p.last_used)}</span>` : `<span class="muted">${ago(p.last_used)}</span>`;
+  const un=P.filter(p=>p.last_used&&now-p.last_used>90*86400).sort((a,b)=>a.last_used-b.last_used);
+  $("unList").innerHTML= loading? `<div class="empty">Reading your programs…</div>` : un.length? `<div class="tbl"><table class="t"><tr><th>Program</th><th>Last used</th><th class="num">Size</th><th>Installed</th><th></th></tr>${un.map(p=>`<tr><td><b>${esc(p.name)}</b><div class="faint" style="font-size:11.5px">${esc(p.publisher)}</div></td><td>${lastTag(p)}</td><td class="num">${p.size?B(p.size):"–"}</td><td class="muted">${p.installed?new Date(p.installed*1000).toLocaleDateString():"–"}</td><td class="num">${uninstallBtn(p)}</td></tr>`).join("")}</table></div>`
+    : `<div class="empty">Every program with usage data has been used in the last 3 months.</div>`;
+  const q=($("apSearch").value||"").toLowerCase();
+  const sorters={name:(a,b)=>a.name.localeCompare(b.name),size:(a,b)=>(b.size||0)-(a.size||0),last_used:(a,b)=>(a.last_used||9e12)-(b.last_used||9e12),installed:(a,b)=>(b.installed||0)-(a.installed||0)};
+  const all=P.filter(p=>!q||(p.name+p.publisher).toLowerCase().includes(q)).sort(sorters[APSORT]);
+  $("apCount").textContent=`${P.length} programs · ${B(P.reduce((a,p)=>a+(p.size||0),0))} reported by installers`;
+  const th=(k,l,cl="")=>`<th class="s ${cl}" data-s="${k}">${l}${APSORT==k?" ▾":""}</th>`;
+  $("apList").innerHTML= loading? `<div class="empty">Reading your programs…</div>` : `<div class="tbl"><table class="t"><tr>${th("name","Program")}${th("last_used","Last used")}${th("size","Size","num")}${th("installed","Installed")}<th></th></tr>${all.map(p=>`<tr><td><b>${esc(p.name)}</b><div class="faint" style="font-size:11.5px">${esc(p.publisher)} ${esc(p.version)}</div></td><td>${lastTag(p)}</td><td class="num">${p.size?B(p.size):"–"}</td><td class="muted">${p.installed?new Date(p.installed*1000).toLocaleDateString():"–"}</td><td class="num">${uninstallBtn(p)}</td></tr>`).join("")}</table></div>`;
+  $("apList").querySelectorAll("[data-s]").forEach(h=>h.onclick=()=>{APSORT=h.dataset.s; render();});
+  document.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{ const p=P.find(x=>x.id==b.dataset.u); if(confirm(`Open the uninstaller for "${p.name}"?\n\nIts own uninstall window will open; follow the steps there.`)) post("/api/apps/uninstall",{id:p.id}); });
+}
+
+function rStartup(){
+  const L=S.startup||[], on=L.filter(x=>x.enabled).length;
+  $("suSub").textContent= L.length? `${on} of ${L.length} apps open when you log in` : "—";
+  $("suList").innerHTML= L.length? L.map(x=>`<div class="li"><div class="dot" style="background:var(--card2);border:1px solid var(--line2);color:var(--text2)">${esc(x.name[0]||"?")}</div><div style="flex:1;min-width:0"><div class="t">${esc(x.name)}</div><div class="d ellip" style="max-width:720px" title="${esc(x.cmd)}">${esc(x.cmd)}</div></div><span class="tag">${esc(x.who)}</span><label class="sw" title="${x.enabled?"Opens at login":"Disabled"}"><input type="checkbox" data-su="${x.id}" ${x.enabled?"checked":""}><span></span></label></div>`).join("")
+   : `<div class="empty">${MOCK||S.ts?"No startup apps found.":"Loading…"}</div>`;
+  $("suList").querySelectorAll("[data-su]").forEach(i=>i.onchange=()=>post("/api/startup",{id:i.dataset.su,enabled:i.checked}));
+}
+
+function rSecurity(){
+  const sec=S.security; ring($("seRing"),sec.score,150);
+  const items=sec.items||[], bad=items.filter(i=>!i.ok&&!i.info);
+  $("seSub").textContent= sec.loading&&!sec.ts? "Checking…" : `${items.filter(i=>i.ok).length} of ${items.length} OK · checked ${ago(sec.ts)}`;
+  $("seRefresh").disabled=sec.loading; $("seRefresh").textContent=sec.loading?"Checking…":"Re-check";
+  $("seList").innerHTML= items.length? [...items].sort((a,b)=>(a.ok-b.ok)||(a.info-b.info)||(b.pts-a.pts)).map(issueRow).join("") : `<div class="empty">Checking…</div>`;
+  $("seProducts").innerHTML=(sec.products||[]).map(p=>`<div class="li" style="padding:8px 0"><span style="flex:1">${esc(p.name)}</span>${p.on?pill("ok","✓","On"):pill("text3","–","Off")}</div>`).join("")||`<div class="faint">—</div>`;
+  $("seOs").textContent=S.os||"—";
+}
+
+const TOOLINFO={restore:["Create a restore point","A safety snapshot of Windows settings. If an app removal or driver update goes wrong, you can roll back.","Under a minute",'<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>'],
+ dns:["Flush DNS cache","Fixes websites that won't load or point to the wrong place.","Instant",'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'],
+ sfc:["Repair system files (SFC)","Finds and replaces corrupted Windows files. Try this for crashes or odd glitches.","10–20 minutes",'<path d="M9 12l2 2 4-4"/><rect x="3" y="4" width="18" height="16" rx="2"/>'],
+ dism:["Repair Windows image (DISM)","Fixes the store SFC repairs from. Run it if SFC says it couldn't fix something.","10–30 minutes",'<path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v3h16v-3"/>'],
+ disks:["Check drive health","Asks each SSD / hard drive whether it's healthy or failing.","Instant",'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="17" cy="12" r="1.5"/>'],
+ hosts:["Check for redirect hijacks","Looks for malware entries in the hosts file that send you to fake websites.","Instant",'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>'],
+ winsock:["Reset network","Fixes broken internet after malware, VPNs or driver problems. Restart afterwards.","Instant + restart",'<path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/>'],
+ offline:["Defender Offline scan","Restarts your PC and scans before Windows loads, to catch stubborn rootkits. Save your work first!","About 15 minutes, restarts PC",'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M12 8v5"/>']};
+function rTools(){
+  const T=S.tool||{done:{}};
+  $("toolGrid").innerHTML=Object.entries(TOOLINFO).map(([id,[n,d,tm,ic]])=>{ const dn=T.done[id], run=T.running==id;
+    return `<div class="card c3 toolcard"><div class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></div><h3>${n}</h3><div class="muted" style="font-size:12.5px;flex:1">${d}</div><div class="faint" style="font-size:11.5px">⏱ ${tm}${dn?` · last run ${ago(dn.ts)} ${dn.ok?"✓":"⚠"}`:""}</div>
+      <button class="btn ${id=="offline"?"danger":""}" data-tool="${id}" ${T.running?"disabled":""}>${run?"Running…":"Run"}</button></div>`; }).join("");
+  const cur=T.running||Object.entries(T.done||{}).sort((a,b)=>b[1].ts-a[1].ts).map(x=>x[0])[0];
+  if(cur){ $("toolOutT").textContent=TOOLINFO[cur][0]; $("toolOutS").textContent=T.running?`Running for ${dur(Date.now()/1000-T.started)}…`:`Finished ${ago(T.done[cur].ts)}`;
+    const o=$("toolOut"), atEnd=o.scrollTop+o.clientHeight>=o.scrollHeight-10; o.textContent=(T.running?T.output:T.done[cur].output)||"Working…"; if(atEnd) o.scrollTop=o.scrollHeight; }
+}
+function runTool(id){ const n=TOOLINFO[id][0];
+  if(id=="offline"&&!confirm("Your PC will RESTART right away to run the offline scan (about 15 minutes).\n\nSave your work first. Continue?")) return;
+  if(id=="winsock"&&!confirm("Reset your network settings? You'll need to restart afterwards, and VPN software may need reinstalling.")) return;
+  post("/api/tool",{id}); if(VIEW!="tools") go("tools"); }
+
+/* ---------------- actions */
+$("oneClick").onclick=async()=>{ await post("/api/scan",{kind:"quick"}); await post("/api/analyze",{mode:"quick"}); };
+$("ovAnalyze").onclick=()=>{ CLMODE="quick"; CLSEL=null; post("/api/analyze",{mode:"quick"}); };
+$("avStart").onclick=()=>{ const body={kind:AVMODE}; if(AVMODE=="custom"){ body.path=$("avPath").value.trim(); if(!body.path) return alert("Choose a folder to scan first."); } post("/api/scan",body); };
+$("avBrowse").onclick=async()=>{ $("avBrowse").textContent="Choose in the window…"; const r=await post("/api/pickfolder"); $("avBrowse").textContent="Browse…"; if(r&&r.path) $("avPath").value=r.path; };
+document.querySelectorAll("[data-path]").forEach(b=>b.onclick=()=>{ const h=MOCK?"C:\\Users\\You":(S.home||""); $("avPath").value= MOCK? `${h}\\${cap(b.dataset.path)}` : `%USERPROFILE%\\${cap(b.dataset.path)}`; });
+$("avCancel").onclick=()=>{ if(confirm("Stop the scan?")) post("/api/scan/cancel"); };
+$("avUpdate").onclick=()=>post("/api/update");
+$("thHide").onclick=()=>post("/api/threats/hide");
+$("thUnhide").onclick=()=>post("/api/threats/unhide");
+$("thRemove").onclick=()=>{ if(confirm("Delete all active threats Defender has found?")) post("/api/threats/remove"); };
+$("clAnalyze").onclick=()=>{ CLSEL=null; post("/api/analyze",{mode:CLMODE}); };
+$("lgFind").onclick=()=>post("/api/large");
+$("appTabs").onclick=e=>{const b=e.target.closest("button"); if(b){APPTAB=b.dataset.t; render();}};
+$("apSearch").oninput=render;
+$("blAll").onclick=()=>{ (S.apps.bloat||[]).forEach(b=>BLSEL.add(b.name)); render(); };
+$("blRemove").onclick=()=>{ if(confirm(`Remove ${BLSEL.size} app(s)? They can be reinstalled from the Microsoft Store later.`)){ post("/api/bloat/remove",{names:[...BLSEL]}); BLSEL.clear(); } };
+$("seRefresh").onclick=()=>post("/api/refresh");
+addEventListener("resize",()=>render());
+if(localStorage.getItem("pcs-theme")) document.documentElement.dataset.theme=localStorage.getItem("pcs-theme");
+
+/* ======================================================== preview mode: a simulated PC (only when not served by pcshield.py) */
+const Mock=(()=>{
+  const now=()=>Date.now()/1000, D=86400;
+  const st={ts:now(),host:"GAMING-RIG",os:"Microsoft Windows 11 Pro 10.0.26100",admin:true,
+    security:{score:null,items:[],ts:0,loading:true,defender:{},products:[],defender_usable:true},
+    threats:[{id:"7",key:"7:a",name:"VulnerableDriver:WinNT/Winring0",severity_txt:"Severe",status:3,status_txt:"Quarantined",active:false,resolved_txt:"Quarantined",ts:now()-40*D,files:["WinRing0_1_2_0"],note:"Not a virus: an old hardware-access driver (WinRing0) that fan, RGB and temperature tools (older LibreHardwareMonitor, FanControl, MSI/Razer/Corsair software…) install. Windows blocks it because malware could misuse it. Update or remove the tool that installed it."},
+             {id:"7",key:"7:b",name:"VulnerableDriver:WinNT/Winring0",severity_txt:"Severe",status:0,status_txt:"Gone",active:false,resolved_txt:"Gone (file deleted)",ts:now()-46*D,files:["C:\\Users\\You\\AppData\\Local\\Temp\\tmpD465.tmp"],file_check:"file is gone",note:"Not a virus: an old hardware-access driver (WinRing0) that fan, RGB and temperature tools (older LibreHardwareMonitor, FanControl, MSI/Razer/Corsair software…) install. Windows blocks it because malware could misuse it. Update or remove the tool that installed it."},
+             {id:"7",key:"7:c",name:"VulnerableDriver:WinNT/Winring0",severity_txt:"Severe",status:3,status_txt:"Quarantined",active:false,resolved_txt:"Quarantined",ts:now()-46*D-60,files:["WinRing0_1_2_0"],note:"Not a virus: an old hardware-access driver (WinRing0) that fan, RGB and temperature tools (older LibreHardwareMonitor, FanControl, MSI/Razer/Corsair software…) install. Windows blocks it because malware could misuse it. Update or remove the tool that installed it."}],
+    scan:{running:false,updating:false,removing:false,result:null},
+    clean:{phase:"idle",cats:[],progress:0,freed:0,deleted:0,skipped:0},
+    large:{running:false,files:[],scanned:0},
+    startup:[["Steam","\"C:\\Program Files (x86)\\Steam\\steam.exe\" -silent","You",true],["Discord","C:\\Users\\You\\AppData\\Local\\Discord\\Update.exe --processStart Discord.exe","You",true],["Spotify","C:\\Users\\You\\AppData\\Roaming\\Spotify\\Spotify.exe /minimized","You",true],
+      ["Epic Games Launcher","\"C:\\Program Files (x86)\\Epic Games\\Launcher\\Portal\\Binaries\\Win64\\EpicGamesLauncher.exe\" -silent","You",false],["NVIDIA App","\"C:\\Program Files\\NVIDIA Corporation\\NVIDIA App\\CEF\\NVIDIA App.exe\"","All users",true],
+      ["Microsoft Edge Update","\"C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe\" /c","You",true],["OneDrive","\"C:\\Program Files\\Microsoft OneDrive\\OneDrive.exe\" /background","You",true],["Razer Synapse","\"C:\\Program Files\\Razer\\Synapse3\\Razer Synapse 3.exe\"","All users",true],["PC Health","pythonw.exe pchealth.py","You",true]]
+      .map(([name,cmd,who,en],i)=>({id:String(i),name,cmd,who,enabled:en})),
+    disks:[{name:"C:\\",total:2e12,used:1.22e12,free:0.78e12,pct:61},{name:"D:\\",total:4e12,used:3.14e12,free:0.86e12,pct:78.5}],
+    history:{scans:[{ts:now()-2*D,kind:"quick",duration:262,threats:0},{ts:now()-9*D,kind:"full",duration:4210,threats:0},{ts:now()-18*D,kind:"custom",path:"Downloads",duration:41,threats:1}],
+      cleanups:[[-40,1.9e9],[-33,6.1e8],[-26,8.4e8],[-19,2.6e9],[-12,7.2e8],[-5,1.1e9]].map(([d,f])=>({ts:now()+d*D,freed:f,files:Math.round(f/180000),mode:"quick"}))},
+    apps:{loading:true,programs:[],bloat:[],ts:0,busy:null,msg:null},
+    tool:{running:null,done:{},output:""}};
+  setTimeout(()=>{ Object.assign(st.security,{loading:false,ts:now(),defender_usable:true,
+    defender:{realtime:true,behavior:true,tamper:true,defs_ts:now()-0.4*D,defs_ver:"1.421.1842.0",quick_ts:now()-2*D,full_ts:now()-9*D},
+    products:[{name:"Windows Defender",on:true}],
+    items:[{id:"av",name:"Antivirus protection",ok:true,pts:25,detail:"Microsoft Defender real-time protection is on"},{id:"defs",name:"Virus definitions",ok:true,pts:10,detail:"Updated today (v1.421.1842.0)"},
+      {id:"scan",name:"Recent virus scan",ok:true,pts:10,detail:"Last scan 2 days ago"},{id:"fw",name:"Firewall",ok:true,pts:15,detail:"On for Domain, Private and Public networks"},
+      {id:"uac",name:"User Account Control",ok:true,pts:10,detail:"Apps must ask before making changes"},{id:"wu",name:"Windows Update",ok:false,pts:10,detail:"Last update installed 41 days ago (KB5048667)",fix:"open:update",fixlabel:"Check for updates"},
+      {id:"pua",name:"Block unwanted apps (PUA)",ok:false,pts:5,detail:"Off - adware bundled with free downloads can get through",fix:"pua",fixlabel:"Turn on"},
+      {id:"tamper",name:"Tamper protection",ok:true,pts:5,detail:"Malware can't switch Defender off"},{id:"sb",name:"Secure Boot",ok:true,pts:5,detail:"Blocks boot-level malware (rootkits)"},
+      {id:"tpm",name:"TPM security chip",ok:true,pts:5,detail:"Ready"},{id:"bl",name:"Drive encryption (BitLocker)",ok:false,pts:0,info:true,detail:"Not encrypted (optional - mainly matters for laptops)"},
+      {id:"rdp",name:"Remote Desktop",ok:true,pts:0,info:true,detail:"Off (good unless you use it)"}]}); rescore(); }, 900);
+  setTimeout(()=>{ const P=[["Google Chrome","Google LLC",.6e9,2],["Discord","Discord Inc.",.4e9,0.2],["Steam","Valve",.5e9,0.1],["Call of Duty","Activision",1.6e11,1],["NVIDIA App","NVIDIA",.9e9,3],
+     ["Epic Games Launcher","Epic Games",1.2e9,74],["WinRAR 6.24","win.rar GmbH",4e6,210],["Adobe Acrobat Reader","Adobe",.7e9,260],["Razer Synapse 3","Razer Inc.",.8e9,15],["CCleaner","Piriform",.15e9,330],
+     ["Zoom Workplace","Zoom",.3e9,410],["Origin","Electronic Arts",.5e9,520],["Ubisoft Connect","Ubisoft",1.1e9,190],["OBS Studio","OBS Project",.4e9,12],["VLC media player","VideoLAN",.16e9,140],
+     ["HP Support Assistant","HP Inc.",.3e9,null],["Python 3.12.8","Python Software Foundation",.1e9,0.1],["Battle.net","Blizzard",.6e9,95],["Minecraft Launcher","Mojang",.4e9,600],["Microsoft Teams classic","Microsoft",.6e9,700]];
+    st.apps={loading:false,ts:now(),busy:null,msg:null,programs:P.map(([name,publisher,size,d],i)=>({id:String(i),name,publisher,size,version:"",last_used:d==null?null:now()-d*D,installed:now()-(d==null?900:Math.max(d+30,60))*D})),
+     bloat:[["Clipchamp.Clipchamp","Clipchamp","Video editor",2.1e8],["Microsoft.BingNews","Microsoft News","News feed app",4.2e7],["Microsoft.BingWeather","Weather","Weather app",3.1e7],["Microsoft.GetHelp","Get Help","Support chat app",1.6e7],
+       ["Microsoft.Getstarted","Tips","Windows tips app",9e6],["Microsoft.MicrosoftSolitaireCollection","Solitaire Collection","Ad-supported card games",1.4e8],["Microsoft.WindowsFeedbackHub","Feedback Hub","Sends feedback to Microsoft",6.2e7],
+       ["Microsoft.MicrosoftOfficeHub","Microsoft 365 (Office) hub","Office sign-up launcher",2.4e7],["MicrosoftCorporationII.QuickAssist","Quick Assist","Remote help - often abused by phone scammers",1.1e7],["king.com.CandyCrushSaga","Candy Crush games","Pre-installed ad games",8.8e7]]
+       .map(([name,label,why,size])=>({name,label,why,size}))}; }, 1300);
+  function rescore(){ const it=st.security.items, tot=it.reduce((a,i)=>a+i.pts,0); st.security.score=Math.round(100*it.filter(i=>i.ok).reduce((a,i)=>a+i.pts,0)/tot); }
+  const CATS=[["user_temp","Your temp files","Windows","Leftovers from installers and apps",1.42e9,3120,"qfc"],["win_temp","Windows temp files","Windows","System-wide temporary files",3.1e8,412,"qfc"],
+    ["recycle","Recycle Bin","Windows","Files you already deleted",2.3e9,58,"qfc","Empties the Recycle Bin for good"],["dumps","Crash dumps","Windows","Memory dumps from crashed apps and blue screens",8.6e8,6,"qfc"],
+    ["wer","Error reports","Windows","Windows Error Reporting files",1.2e8,44,"qfc"],["thumbs","Old log files","Windows","Setup and CBS logs older than 2 weeks",2.2e8,31,"fc"],
+    ["wu","Windows Update downloads","Windows","Update files that are already installed",3.4e9,1880,"fc"],["do","Delivery Optimization cache","Windows","Update pieces shared with other PCs",1.7e9,96,"fc"],
+    ["chromium","Browser cache","Browsers","Cached web pages and images (Chrome, Edge, Brave, Opera). Logins, history and passwords are NOT touched",9.4e8,15400,"qfc","Close your browsers for the best result"],
+    ["firefox","Firefox cache","Browsers","Cached web pages (logins and history are kept)",0,0,"qfc"],["discord","Discord cache","Apps","Cached images and videos",6.1e8,2210,"qfc"],
+    ["steam","Steam web cache","Apps","Store and overlay browser cache",3.3e8,5100,"qfc"],["spotify","Spotify cache","Apps","Streamed song cache",1.9e9,640,"fc"],["teams","Teams / Office cache","Apps","Cached chat media",0,0,"fc"],
+    ["shader","GPU shader cache","Gaming","NVIDIA / AMD / DirectX shader caches",2.6e9,1350,"c","Games rebuild these - the first launch after cleaning may stutter briefly"]];
+  function timed(obj,ms,steps,done){ let i=0; const t=setInterval(()=>{ i++; steps&&steps(i); if(i*200>=ms){clearInterval(t);done();} },200); }
+  function post(path,b){
+    if(path=="/api/threats/hide") st.threats.forEach(t=>{ if(!t.active) t.hidden=true; });
+    if(path=="/api/threats/unhide") st.threats.forEach(t=>t.hidden=false);
+    if(path=="/api/scan"){ Object.assign(st.scan,{running:true,kind:b.kind,path:b.path,started:now(),result:null,error:null});
+      timed(0,b.kind=="full"?20000:9000,null,()=>{ const d=now()-st.scan.started; st.scan.running=false; st.scan.result={threats:[],duration:d}; st.security.defender[b.kind=="full"?"full_ts":"quick_ts"]=now(); st.history.scans.unshift({ts:st.scan.started,kind:b.kind,duration:d,threats:0}); }); }
+    if(path=="/api/scan/cancel"){ st.scan.running=false; st.scan.error="Scan cancelled"; st.scan.result={threats:[],duration:0}; }
+    if(path=="/api/update"){ st.scan.updating=true; st.scan.update_msg="Downloading the latest virus definitions…"; timed(0,2500,null,()=>{st.scan.updating=false;st.scan.update_msg="Definitions updated";st.security.defender.defs_ts=now();}); }
+    if(path=="/api/analyze"){ const k={quick:"q",full:"f",custom:"c"}[b.mode]; Object.assign(st.clean,{phase:"analyzing",mode:b.mode,cats:[],progress:0});
+      timed(0,2400,i=>{st.clean.progress=Math.min(1,i/12); st.clean.current=CATS[Math.min(CATS.length-1,i)][1];},()=>{ st.clean.cats=CATS.map(([id,name,group,desc,size,files,modes,warn])=>({id,name,group,desc,size,files,warn,in_mode:modes.includes(k),checked:files>0&&(b.mode=="custom"?modes.includes("q"):modes.includes(k))})); st.clean.phase="ready"; }); }
+    if(path=="/api/clean"){ const sel=st.clean.cats.filter(c=>b.ids.includes(c.id)); Object.assign(st.clean,{phase:"cleaning",progress:0});
+      timed(0,3000,i=>{st.clean.progress=i/15; st.clean.current=(sel[Math.min(sel.length-1,i>>1)]||{}).name;},()=>{ const f=sel.reduce((a,c)=>a+c.size,0)*0.97; Object.assign(st.clean,{phase:"done",freed:f,deleted:Math.round(sel.reduce((a,c)=>a+c.files,0)*.96),skipped:37,finished:now()}); sel.forEach(c=>{c.checked=false;c.size=0;c.files=0;}); st.history.cleanups.push({ts:now(),freed:f,files:9000,mode:st.clean.mode}); }); }
+    if(path=="/api/large"){ st.large.running=true; timed(0,2500,i=>st.large.scanned=i*9137,()=>{ st.large={running:false,ts:now(),scanned:212840,old_downloads:{size:1.4e10,files:86,path:"C:\\Users\\You\\Downloads"},
+      files:[["C:\\Users\\You\\Videos\\Captures\\Warzone 2026-10-04 21-14-55.mp4",1.18e10,70],["C:\\Users\\You\\Downloads\\Win11_24H2_English_x64.iso",5.8e9,210],["C:\\Users\\You\\Videos\\OBS\\stream-vod-0918.mkv",4.3e9,85],
+        ["C:\\Users\\You\\Downloads\\BlenderSetup.msi",3.6e8+1.2e9,300],["C:\\Users\\You\\Documents\\backup-phone-2025.zip",2.9e9,400],["C:\\Users\\You\\Downloads\\NVIDIA_driver_566.36.exe",7.1e8,120]].map(([path,size,d])=>({path,size,mtime:now()-d*D}))}; }); }
+    if(path=="/api/large/delete"){ st.large.files=st.large.files.filter(f=>f.path!=b.path); }
+    if(path=="/api/startup"){ const it=st.startup.find(x=>x.id==b.id); if(it) it.enabled=b.enabled; }
+    if(path=="/api/fix"&&b.id=="pua"){ const i=st.security.items.find(x=>x.id=="pua"); i.ok=true; i.detail="Blocks adware, bundled toolbars and crypto-miners"; rescore(); }
+    if(path=="/api/refresh"){ st.security.loading=true; setTimeout(()=>{st.security.loading=false;st.security.ts=now();},900); }
+    if(path=="/api/bloat/remove"){ st.apps.busy="…"; st.apps.msg="Removing…"; setTimeout(()=>{ st.apps.bloat=st.apps.bloat.filter(x=>!b.names.includes(x.name)); st.apps.busy=null; st.apps.msg="Done. Removed apps can be reinstalled from the Microsoft Store any time."; },1800); }
+    if(path=="/api/apps/uninstall"){ st.apps.msg="Preview mode: on your PC this opens the program's own uninstaller."; }
+    if(path=="/api/tool"){ const out={restore:"Restore point created. You can roll back from Control Panel > Recovery if anything goes wrong.",dns:"DNS cache cleared. Fixes some websites not loading.",
+        sfc:"Beginning system scan. This process will take some time.\nBeginning verification phase of system scan.\nVerification 100% complete.\nWindows Resource Protection did not find any integrity violations.",
+        dism:"Deployment Image Servicing and Management tool\n[==========================100.0%==========================]\nThe restore operation completed successfully.",disks:"Samsung SSD 990 PRO 2TB: Healthy (SSD, 1,863 GB)\nWD_BLACK SN850X 4000GB: Healthy (SSD, 3,726 GB)",
+        hosts:"Clean - no custom redirects.",winsock:"Winsock reset completed successfully.\nNetwork reset done. Restart your PC to finish.",offline:"Preview mode: on your PC this restarts into the offline scan."}[b.id];
+      Object.assign(st.tool,{running:b.id,started:now(),output:"Working…"}); setTimeout(()=>{ st.tool.done[b.id]={ts:now(),ok:true,output:out}; st.tool.running=null; }, ["sfc","dism"].includes(b.id)?4000:1200); }
+    if(path=="/api/pickfolder") return {path:"D:\\Games"};
+    setTimeout(()=>{S=state();render();},50); return {ok:true};
+  }
+  function state(){ st.ts=now(); return st; }
+  return {state,post};
+})();
+
+buildNav(); poll(); setInterval(poll,1500);
+</script>
+</body>
+</html>

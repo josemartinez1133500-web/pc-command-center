@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PC Command Center</title>
+<link rel="icon" href="hub.ico">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#07090f; --side:#0a0e16; --card:#10151f; --card2:#151b27; --line:#1e2635; --line2:#2a3446;
+  --text:#e9eef6; --text2:#9aa5b7; --text3:#677387;
+  --health:#338ced; --shield:#19c37d; --boost:#ff5a2e; --hub:#8b6cff;
+  --ideal:#0aac23; --good:#22b8cf; --risky:#fbb315; --danger:#dc3c3d;
+  --r:16px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Inter","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;display:flex;overflow:hidden}
+button{font:inherit}
+
+/* ---------- sidebar */
+aside{width:248px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px;height:100vh}
+.logo{display:flex;align-items:center;gap:11px;padding:4px 10px 20px;font-weight:850;letter-spacing:.06em;font-size:13.5px}
+.logo .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#8b6cff,#4b8bff);box-shadow:0 6px 22px rgba(139,108,255,.35)}
+.logo small{display:block;font-weight:600;letter-spacing:.02em;color:var(--text3);font-size:11px;margin-top:1px}
+.navlbl{font-size:10.5px;font-weight:750;letter-spacing:.1em;color:var(--text3);text-transform:uppercase;padding:6px 12px 8px}
+nav{display:grid;gap:4px}
+nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 10px;border-radius:12px;color:var(--text2);border:1px solid transparent;transition:background .15s}
+nav button:hover{background:var(--card)}
+nav button.on{background:var(--card2);border-color:var(--line2);color:var(--text)}
+nav .ni{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+nav button.on .ni{background:var(--c);color:#fff;box-shadow:0 4px 16px color-mix(in srgb,var(--c) 45%,transparent)}
+nav b{display:block;font-size:13.5px;font-weight:700;color:inherit}
+nav span.s{display:block;font-size:11.5px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.wbtn{all:unset;cursor:pointer;margin-top:auto;display:flex;align-items:center;gap:11px;padding:10px;border-radius:12px;border:1px solid var(--line2);background:var(--card);margin-bottom:12px}
+.wbtn:hover{border-color:var(--hub)}
+.wbtn .wi{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--hub) 18%,transparent);color:var(--hub);flex:none}
+.wbtn b{display:block;font-size:13px}.wbtn small{display:block;font-size:11.5px;color:var(--text3)}
+.wbtn .tg{margin-left:auto;width:34px;height:20px;border-radius:99px;background:var(--line2);position:relative;transition:.2s;flex:none}
+.wbtn .tg::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.2s}
+.wbtn.on .tg{background:var(--hub)}.wbtn.on .tg::after{left:17px}
+.wbtn+.sidefoot,.wbtn+.upd{margin-top:0}
+.upd{margin:0 0 10px}
+.upd .avail{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:linear-gradient(135deg,rgba(139,108,255,.22),rgba(75,139,255,.14));border:1px solid rgba(139,108,255,.5);cursor:pointer}
+.upd .avail:hover{border-color:#a48dff}
+.upd .avail .ui{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--hub);color:#fff;flex:none;font-weight:900}
+.upd .avail b{display:block;font-size:13px}.upd .avail small{display:block;font-size:11.5px;color:var(--text2)}
+.upd .line{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text3);padding:0 10px}
+.upd .line button{all:unset;cursor:pointer;color:var(--text2);font-weight:650}
+.upd .line button:hover{color:var(--text)}
+.modal{position:fixed;inset:0;background:rgba(3,5,9,.72);display:none;place-items:center;z-index:20;backdrop-filter:blur(3px)}
+.modal.on{display:grid}
+.modal .box{width:min(520px,92vw);background:var(--card);border:1px solid var(--line2);border-radius:18px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.modal h2{margin:0 0 4px;font-size:20px}
+.modal ul{margin:14px 0;padding-left:20px;color:var(--text2);line-height:1.6}
+.modal .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.modal .prog{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--card2);font-weight:650}
+.sidefoot{margin-top:auto;border-top:1px solid var(--line);padding:14px 10px 2px;display:grid;gap:7px;font-size:12px;color:var(--text3)}
+.svc{display:flex;align-items:center;gap:8px}
+.d{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+
+/* ---------- main */
+main{flex:1;position:relative;min-width:0;height:100vh}
+.view{position:absolute;inset:0;display:none}
+.view.on{display:block}
+iframe{width:100%;height:100%;border:0;display:block;background:var(--bg)}
+#ov{overflow:auto}
+.wrap{max-width:1360px;margin:0 auto;padding:26px 30px 50px}
+.top{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.top h1{margin:0;font-size:26px;letter-spacing:-.02em;font-weight:850}
+.top .sub{color:var(--text2);margin-top:3px}
+.spacer{flex:1}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{cursor:pointer;border:1px solid var(--line2);background:var(--card2);color:var(--text);border-radius:11px;padding:9px 14px;font-weight:650;font-size:13px;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;transition:border-color .15s,transform .1s}
+.btn:hover{border-color:var(--c,var(--hub))}
+.btn:active{transform:scale(.98)}
+.btn i{font-style:normal;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);font-size:12px}
+.btn.hot{background:linear-gradient(135deg,#ff7a3d,#ff4d2e);border-color:transparent;color:#fff}
+.btn.hot i{background:rgba(255,255,255,.2);color:#fff}
+.btn.green{background:linear-gradient(135deg,#21c26b,#0a9b3e);border-color:transparent;color:#fff}
+.btn.green i{background:rgba(255,255,255,.2);color:#fff}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--card2);border:1px solid var(--line2);padding:11px 16px;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.5);opacity:0;transition:.25s;pointer-events:none;z-index:9;font-weight:600}
+.toast.on{opacity:1;transform:translateX(-50%)}
+
+.grid{display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c7{grid-column:span 7}.c6{grid-column:span 6}.c12{grid-column:span 12}.c8{grid-column:span 8}
+@media (max-width:1180px){.c4,.c5,.c7,.c6,.c8{grid-column:span 12}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;position:relative;overflow:hidden}
+.card.app{border-top:3px solid var(--c);padding-top:16px}
+.card.app::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 160px at 0 0,color-mix(in srgb,var(--c) 10%,transparent),transparent);pointer-events:none}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.ch h3{margin:0;font-size:15px;font-weight:750}
+.ch .ni{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);flex:none}
+.open{all:unset;cursor:pointer;margin-left:auto;font-size:12.5px;font-weight:700;color:var(--c);padding:5px 10px;border-radius:8px;border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.open:hover{background:color-mix(in srgb,var(--c) 12%,transparent)}
+.k{font-size:10.5px;font-weight:750;letter-spacing:.09em;color:var(--text3);text-transform:uppercase}
+.hero{display:flex;align-items:center;gap:18px}
+.ring{width:112px;height:112px;flex:none;position:relative}
+.ring svg{display:block}
+.ring .v{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .v b{font-size:30px;font-weight:850;letter-spacing:-.02em;line-height:1}
+.ring .v small{display:block;font-size:10.5px;color:var(--text3);font-weight:700;letter-spacing:.06em;margin-top:3px}
+.kv{flex:1;display:grid;gap:0;min-width:0}
+.kv div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px;color:var(--text2)}
+.kv div:last-child{border-bottom:0}
+.kv b{color:var(--text);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:750;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);white-space:nowrap}
+.chip i{font-style:normal}
+.orb{width:112px;height:112px;border-radius:50%;flex:none;display:grid;place-items:center;text-align:center;font-weight:900;letter-spacing:.06em;font-size:15px;color:#fff;cursor:pointer;border:0;
+  background:radial-gradient(circle at 35% 30%,#ff8a5c,#ff4d2e 45%,#b81d0b);box-shadow:0 0 0 7px rgba(255,77,46,.1),0 0 40px rgba(255,77,46,.3)}
+.orb.on{background:radial-gradient(circle at 35% 30%,#3ee07a,#0aac23 45%,#056f15);box-shadow:0 0 0 7px rgba(10,172,35,.12),0 0 40px rgba(10,172,35,.3)}
+.orb small{display:block;font-size:10px;font-weight:650;letter-spacing:.02em;opacity:.85;margin-top:3px}
+
+.temp{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.temp:last-child{border-bottom:0}
+.temp .nm{font-weight:700}
+.temp .nm small{display:block;color:var(--text3);font-weight:550;font-size:11.5px;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.temp .big{font-size:24px;font-weight:850;text-align:right}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;grid-column:1/-1}
+.bar>span{display:block;height:100%;border-radius:99px;transition:width .6s}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.st{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.st .v{font-size:20px;font-weight:800;margin-top:3px}
+.st .v small{font-size:12px;color:var(--text2);font-weight:650;margin-left:3px}
+.disk{padding:8px 0}
+.disk .row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.disk .row span{color:var(--text2)}
+.todo{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);cursor:pointer;transition:border-color .15s}
+.todo:hover{border-color:var(--c)}
+.todo .dot{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff;font-size:12px;font-weight:800;background:var(--risky)}
+.todo .t{font-weight:700;font-size:13.5px}
+.todo .s{color:var(--text2);font-size:12.5px}
+.todos{display:grid;gap:8px}
+.allgood{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:color-mix(in srgb,var(--ideal) 10%,transparent);border:1px solid color-mix(in srgb,var(--ideal) 30%,transparent);font-weight:650}
+.muted{color:var(--text2)}.faint{color:var(--text3)}
+.note{padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--risky) 10%,transparent);border:1px solid color-mix(in srgb,var(--risky) 35%,transparent);margin-bottom:18px;font-size:13px}
+.down{display:grid;place-items:center;height:100%;text-align:center;color:var(--text2)}
+.down b{display:block;color:var(--text);font-size:18px;margin-bottom:6px}
+.spin{width:28px;height:28px;border:3px solid var(--line2);border-top-color:var(--hub);border-radius:50%;animation:sp 1s linear infinite;margin:0 auto 14px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg></div><span>COMMAND CENTER<small>Your PC, all in one place</small></span></div>
+  <div class="navlbl">Menu</div>
+  <nav id="nav">
+    <button data-v="ov" style="--c:var(--hub)"><div class="ni"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></div><div><b>Overview</b><span class="s" id="sOv">Everything at a glance</span></div></button>
+    <button data-v="health" style="--c:var(--health)"><div class="ni"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><div><b>PC Health</b><span class="s" id="sHealth">Temperatures & hardware</span></div></button>
+    <button data-v="shield" style="--c:var(--shield)"><div class="ni"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><div><b>PC Shield</b><span class="s" id="sShield">Antivirus & cleanup</span></div></button>
+    <button data-v="boost" style="--c:var(--boost)"><div class="ni"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></div><div><b>Game Boost</b><span class="s" id="sBoost">Lower input lag</span></div></button>
+  </nav>
+  <button class="wbtn" id="wBtn" style="display:none"><span class="wi"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><rect x="12" y="8" width="6" height="6" rx="1"/><path d="M8 21h8"/></svg></span><span><b>Desktop widget</b><small id="wSub">Show on desktop</small></span><span class="tg" id="wTg"></span></button>
+  <div class="upd" id="upd"></div>
+  <div class="sidefoot" id="svcs"></div>
+</aside>
+
+<main>
+  <section class="view on" id="ov"><div class="wrap">
+    <div class="note" id="demoNote" style="display:none"><b>Preview · simulated data.</b> Install PC Command Center (double-click <code>install.bat</code>) to see your real PC.</div>
+    <div class="top">
+      <div><h1 id="hello">Welcome back</h1><div class="sub" id="hostline">—</div></div>
+      <span class="spacer"></span>
+      <div class="actions">
+        <button class="btn hot" id="aBoost" style="--c:var(--boost)"><i>⚡</i><span>Boost now</span></button>
+        <button class="btn" data-act="freeram" style="--c:var(--hub)"><i>🧠</i>Free RAM</button>
+        <button class="btn" data-act="quickscan" style="--c:var(--shield)"><i>🛡</i>Quick virus scan</button>
+        <button class="btn" data-act="speedtest" style="--c:var(--health)"><i>⇅</i>Speed test</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- three app cards -->
+      <div class="card app c4" style="--c:var(--health)">
+        <div class="ch"><div class="ni"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><h3>PC Health</h3><button class="open" data-go="health">Open →</button></div>
+        <div class="hero"><div class="ring" id="hRing"></div><div class="kv" id="hKv"></div></div>
+      </div>
+      <div class="card app c4" style="--c:var(--shield)">
+        <div class="ch"><div class="ni"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg></div><h3>PC Shield</h3><button class="open" data-go="shield">Open →</button></div>
+        <div class="hero"><div class="ring" id="sRing"></div><div class="kv" id="sKv"></div></div>
+      </div>
+      <div class="card app c4" style="--c:var(--boost)">
+        <div class="ch"><div class="ni"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></div><h3>Game Boost</h3><button class="open" data-go="boost">Open →</button></div>
+        <div class="hero"><button class="orb" id="orb" title="Boost on / off"><div><span id="orbT">BOOST</span><small id="orbS">click to boost</small></div></button><div class="kv" id="bKv"></div></div>
+      </div>
+
+      <!-- temps + network -->
+      <div class="card c7">
+        <div class="ch"><h3>Temperatures</h3><span class="faint" style="font-size:12.5px">Rated for what each part is doing right now</span><button class="open" data-go="health" style="--c:var(--health)">Details →</button></div>
+        <div id="temps"></div>
+      </div>
+      <div class="card c5">
+        <div class="ch"><h3>Network</h3><span class="chip" id="netChip" style="--c:var(--ideal)">–</span></div>
+        <div class="stat3" id="netStats"></div>
+        <div class="faint" style="font-size:12.5px;margin-top:12px" id="speedLine">—</div>
+      </div>
+
+      <!-- attention + storage -->
+      <div class="card c8">
+        <div class="ch"><h3>Needs your attention</h3><span class="chip" id="todoCount" style="--c:var(--risky)">–</span></div>
+        <div class="todos" id="todos"></div>
+      </div>
+      <div class="card c4">
+        <div class="ch"><h3>Storage</h3><button class="open" data-go="shield" style="--c:var(--shield)">Clean up →</button></div>
+        <div id="disks"></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="view" id="v-health"></section>
+  <section class="view" id="v-shield"></section>
+  <section class="view" id="v-boost"></section>
+</main>
+<div class="toast" id="toast"></div>
+<div class="modal" id="updModal"><div class="box">
+  <div class="k" style="color:var(--hub)">Update</div>
+  <h2 id="umTitle">New version available</h2>
+  <div class="muted" id="umSub"></div>
+  <ul id="umNotes"></ul>
+  <div class="prog" id="umProg" style="display:none"><div class="spin" style="margin:0;width:20px;height:20px;border-width:2.5px"></div><span id="umStep">Working…</span></div>
+  <div class="note" id="umErr" style="display:none;margin:14px 0 0"></div>
+  <div class="acts"><button class="btn" id="umLater">Later</button><button class="btn hot" id="umGo" style="--c:var(--hub);background:linear-gradient(135deg,#8b6cff,#4b8bff)"><i>↻</i>Update now</button></div>
+  <div class="faint" style="font-size:12px;margin-top:12px">Takes about 10 seconds. Your settings, history and games are kept, and the window reloads by itself.</div>
+</div></div>
+
+<script>
+const TOKEN="__HUB_TOKEN__";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LEVELS=["Ideal","Good","Risky","Danger"], LVC=["var(--ideal)","var(--good)","var(--risky)","var(--danger)"], LVI=["✓","●","▲","✕"];
+const ago=ts=>{ if(!ts) return "never"; const s=Date.now()/1000-ts; return s<90?"just now":s<5400?Math.round(s/60)+" min ago":s<172800?Math.round(s/3600)+" h ago":Math.round(s/86400)+" days ago"; };
+const dur=s=>{s=Math.max(0,s|0);const h=s/3600|0,m=(s%3600)/60|0;return h?`${h}h ${m}m`:`${m}m ${s%60}s`;};
+let S=null, MOCK=false, VIEW=null;
+
+function toast(t){ const e=$("toast"); e.textContent=t; e.classList.add("on"); clearTimeout(e._t); e._t=setTimeout(()=>e.classList.remove("on"),3200); }
+
+/* ---------- navigation: each tool lives in its own frame and keeps running while you switch */
+function show(v){
+  VIEW=v; localStorage.setItem("hub-view",v);
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));
+  document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));
+  const el= v=="ov"? $("ov") : $("v-"+v); el.classList.add("on");
+  if(v!="ov") frame(v);
+}
+function frame(v){
+  const el=$("v-"+v), a=S&&S.apps&&S.apps[v];
+  if(MOCK){ if(!el.dataset.mock){ el.dataset.mock=1; el.innerHTML=`<div class="down"><div><b>${esc({health:"PC Health",shield:"PC Shield",boost:"Game Boost"}[v])}</b>Opens here once PC Command Center is installed.</div></div>`; } return; }
+  if(!a) return;
+  if(!a.up){
+    const html= a.crashed&&a.error
+      ? `<div class="down"><div style="max-width:760px;text-align:left"><b style="color:var(--danger)">${esc(a.name)} couldn't start</b>
+         <div class="muted" style="margin-bottom:10px">Command Center keeps retrying it automatically. Take a screenshot of this box and send it to Claude so it can be fixed.</div>
+         <pre style="white-space:pre-wrap;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:14px;font-size:12px;color:var(--text);max-height:340px;overflow:auto;user-select:text">${esc(a.error)}</pre></div></div>`
+      : `<div class="down"><div><div class="spin"></div><b>Starting ${esc(a.name)}…</b>This takes a few seconds the first time.</div></div>`;
+    if(el._h!==html){ el.innerHTML=html; el._h=html; } return; }
+  el._h=null;
+  if(!el.querySelector("iframe")) el.innerHTML=`<iframe src="http://localhost:${a.port}/" title="${esc(a.name)}"></iframe>`;
+}
+$("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(b.dataset.go));
+
+/* ---------- actions */
+async function act(id,label){
+  if(MOCK){ Mock.act(id); toast(label); return poll(); }
+  try{ const r=await fetch("/api/action",{method:"POST",headers:{"Content-Type":"application/json","X-Token":TOKEN},body:JSON.stringify({id})});
+    const j=await r.json().catch(()=>({})); toast(r.ok? label : (j.error||"Something went wrong")); }catch(e){ toast("Not connected"); }
+  setTimeout(poll,600);
+}
+const LABEL={freeram:"Freeing RAM…",quickscan:"Quick scan started. Follow it in PC Shield",speedtest:"Speed test running… (about 20 s)"};
+document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>act(b.dataset.act,LABEL[b.dataset.act]));
+const toggleBoost=()=>{ const on=S&&S.boost&&S.boost.active; act(on?"restore":"boost", on?"Boost stopped. Everything restored":"Boosting… your game gets priority"); };
+$("aBoost").onclick=toggleBoost; $("orb").onclick=toggleBoost;
+
+/* ---------- drawing */
+function ring(el,val,color,label){
+  const r=48,c=2*Math.PI*r,p=val==null?0:Math.max(0,Math.min(100,val));
+  el.innerHTML=`<svg width="112" height="112" viewBox="0 0 112 112"><circle cx="56" cy="56" r="${r}" fill="none" stroke="var(--line)" stroke-width="9"/>
+   <circle cx="56" cy="56" r="${r}" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c*p/100} ${c}" transform="rotate(-90 56 56)" style="transition:stroke-dasharray .8s"/></svg>
+   <div class="v"><div><b>${val==null?"–":Math.round(val)}</b><small>${label}</small></div></div>`;
+}
+const scoreColor=v=>v==null?"var(--line2)":v>=85?"var(--ideal)":v>=65?"var(--good)":v>=45?"var(--risky)":"var(--danger)";
+const kv=(el,rows)=>el.innerHTML=rows.map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join("");
+const lvChip=l=>l==null?`<span class="chip" style="--c:var(--text3)">No reading</span>`:`<span class="chip" style="--c:${LVC[l]}"><i>${LVI[l]}</i>${LEVELS[l]}</span>`;
+const T=v=>v==null?"–":Math.round(v)+"°C";
+
+function render(){
+  if(!S) return;
+  const A=S.apps||{}, H=S.health||{}, P=S.shield||{}, B=S.boost||{};
+  // greeting
+  const hr=new Date().getHours(); $("hello").textContent=(hr<5?"Late night session":hr<12?"Good morning":hr<18?"Good afternoon":"Good evening");
+  $("hostline").textContent=[H.host, H.uptime?`up ${dur(H.uptime)}`:null, new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})].filter(Boolean).join(" · ");
+  // services
+  $("svcs").innerHTML=Object.entries(A).map(([k,a])=>`<div class="svc"><span class="d" style="background:${a.up?"var(--ideal)":a.crashed?"var(--danger)":"var(--risky)"}"></span>${esc(a.name)}<span style="margin-left:auto">${a.up?"running":a.crashed?"<span style='color:var(--danger)'>problem</span>":"starting…"}</span></div>`).join("");
+  if(VIEW&&VIEW!="ov") frame(VIEW);
+
+  // PC Health card
+  const tempsOk=H.cpu&&H.cpu.temp!=null;
+  ring($("hRing"),H.score,scoreColor(H.score),"HEALTH");
+  kv($("hKv"),[["CPU",H.cpu?`${T(H.cpu.temp)} · ${Math.round(H.cpu.load||0)}%`:"–"],["GPU",H.gpu?`${T(H.gpu.temp)} · ${Math.round(H.gpu.load||0)}%`:"–"],
+     ["RAM",H.ram&&H.ram.pct!=null?`${Math.round(H.ram.pct)}% used`:"–"],["Gaming",H.gaming&&H.gaming.active?esc(H.gaming.game||"Yes"):"Not playing"]]);
+  $("sHealth").textContent=H.error?"Starting…":`CPU ${T(H.cpu&&H.cpu.temp)} · GPU ${T(H.gpu&&H.gpu.temp)}`;
+
+  // PC Shield card
+  ring($("sRing"),P.loading&&P.score==null?null:P.score,scoreColor(P.score),"SECURITY");
+  const sc=P.scan||{};
+  kv($("sKv"),[["Threats",P.threats?`<span style="color:var(--danger)">${P.threats} found</span>`:"None"],
+     ["Last scan",sc.running?`<span style="color:var(--shield)">Scanning…</span>`:P.last_scan?ago(P.last_scan.ts):"Never"],
+     ["Last cleanup",P.last_clean?ago(P.last_clean.ts):"Never"],["To fix",(P.todo||[]).length?`${P.todo.length} item${P.todo.length>1?"s":""}`:"Nothing"]]);
+  $("sShield").textContent=P.error?"Starting…":P.threats?`⚠ ${P.threats} threat(s) found`:sc.running?"Scanning…":`Security ${P.score==null?"–":P.score}/100`;
+
+  // Game Boost card
+  const on=!!B.active; $("orb").classList.toggle("on",on); $("orbT").textContent=on?"BOOSTED":"BOOST"; $("orbS").textContent=on?"click to stop":"click to boost";
+  $("aBoost").className="btn "+(on?"green":"hot"); $("aBoost").querySelector("span").textContent=on?"Boost active · stop":"Boost now";
+  const m=B.mem||{}, n=B.net||{};
+  kv($("bKv"),[["Status",on?`<span style="color:var(--ideal)">Active ${B.since?dur(Date.now()/1000-B.since):""}</span>`:B.settings&&B.settings.auto_boost?"Auto-boost armed":"Ready"],
+     ["Game",B.game?esc(B.game):"None running"],["Free RAM",m.avail!=null?(m.avail/2**30).toFixed(1)+" GB":"–"],["Lag fixes",(B.todo||[]).length?`${B.todo.length} to do`:"All set"]]);
+  $("sBoost").textContent=B.error?"Starting…":on?`⚡ Boosted${B.game?" · "+B.game:""}`:B.game?`${B.game} running`:"Ready";
+
+  // temperatures
+  const parts=[["CPU",H.cpu],["GPU",H.gpu]];
+  $("temps").innerHTML= H.error? `<div class="faint">PC Health is starting…</div>` : parts.map(([k,p])=>{ p=p||{}; const l=p.level, w=p.temp==null?0:Math.min(100,p.temp);
+    return `<div class="temp"><div class="nm">${k} ${lvChip(l)}<small>${esc(p.name||"")}${p.state?` · ${esc(p.state)} load`:""}</small></div><div></div><div class="big" style="color:${l==null?"var(--text3)":LVC[l]}">${T(p.temp)}</div>
+      <div class="bar"><span style="width:${w}%;background:${l==null?"var(--line2)":LVC[l]}"></span></div></div>`; }).join("")
+    + (!tempsOk&&!H.error? `<div class="faint" style="margin-top:10px;font-size:12.5px">CPU temperature isn't connected yet. Open PC Health for the fix.</div>`:"");
+
+  // network
+  const net=H.net||{}; const ping=net.ping!=null?net.ping:n.ping, jit=net.jitter!=null?net.jitter:n.jitter, loss=net.loss!=null?net.loss:n.loss;
+  const nl=ping==null?null:ping<30&&(loss||0)<1?0:ping<60&&(loss||0)<3?1:ping<100?2:3;
+  $("netChip").style.setProperty("--c",nl==null?"var(--text3)":LVC[nl]); $("netChip").innerHTML=nl==null?"Checking…":`<i>${LVI[nl]}</i>${["Great for gaming","Good","Laggy","Poor"][nl]}`;
+  $("netStats").innerHTML=[["Ping",ping==null?"–":Math.round(ping),"ms"],["Jitter",jit==null?"–":jit.toFixed(1),"ms"],["Loss",loss==null?"–":Math.round(loss),"%"]]
+    .map(([k,v,u])=>`<div class="st"><div class="k">${k}</div><div class="v">${v}<small>${u}</small></div></div>`).join("");
+  const st=net.speedtest; $("speedLine").innerHTML= st&&st.down? `Last speed test ${ago(st.ts)}: <b style="color:var(--text)">${Math.round(st.down)} Mbps</b> down · <b style="color:var(--text)">${Math.round(st.up)} Mbps</b> up` : "No speed test yet. Press Speed test above.";
+
+  // attention list
+  const todo=[];
+  if(P.threats) todo.push({c:"--danger",src:"shield",t:`${P.threats} threat(s) found`,s:"Open PC Shield to remove them"});
+  (H.reasons||[]).forEach(r=>todo.push({c:"--risky",src:"health",t:r,s:"PC Health"}));
+  if(!H.error&&!tempsOk) todo.push({c:"--risky",src:"health",t:"CPU temperature not connected",s:"PC Health: LibreHardwareMonitor needs a quick check"});
+  (P.todo||[]).sort((a,b)=>b.pts-a.pts).slice(0,4).forEach(x=>todo.push({c:x.pts>=15?"--danger":"--risky",src:"shield",t:x.name,s:x.detail}));
+  (B.todo||[]).slice(0,3).forEach(x=>todo.push({c:"--risky",src:"boost",t:x.name,s:x.detail}));
+  $("todoCount").textContent=todo.length?`${todo.length} item${todo.length>1?"s":""}`:"All good"; $("todoCount").style.setProperty("--c",todo.length?"var(--risky)":"var(--ideal)");
+  const SRC={health:["PC Health","--health"],shield:["PC Shield","--shield"],boost:["Game Boost","--boost"]};
+  $("todos").innerHTML= todo.length? todo.slice(0,8).map(x=>`<div class="todo" data-go2="${x.src}" style="--c:var(${SRC[x.src][1]})"><div class="dot" style="background:var(${x.c})">${x.c=="--danger"?"!":"▲"}</div><div style="flex:1;min-width:0"><div class="t">${esc(x.t)}</div><div class="s">${esc(x.s)}</div></div><span class="chip" style="--c:var(${SRC[x.src][1]})">${SRC[x.src][0]} →</span></div>`).join("")
+    : `<div class="allgood"><span class="chip" style="--c:var(--ideal)">✓</span>Nothing needs your attention. Your PC is in great shape.</div>`;
+  $("todos").querySelectorAll("[data-go2]").forEach(e=>e.onclick=()=>show(e.dataset.go2));
+  $("sOv").textContent=todo.length?`${todo.length} thing${todo.length>1?"s":""} to look at`:"All good";
+
+  // storage
+  $("disks").innerHTML=(H.disks||[]).slice(0,4).map(d=>{ const c=d.used_pct>90?"var(--danger)":d.used_pct>80?"var(--risky)":"var(--health)";
+    return `<div class="disk"><div class="row"><b>${esc(d.name)}</b><span>${d.free_gb!=null?d.free_gb.toFixed(0)+" GB free":""} of ${d.total_gb!=null?d.total_gb.toFixed(0)+" GB":""}</span></div><div class="bar"><span style="width:${d.used_pct}%;background:${c}"></span></div></div>`; }).join("")||`<div class="faint">—</div>`;
+}
+
+/* ---------- updates */
+let BOOT=null, UPDATING=false;
+async function upPost(path){ if(MOCK) return Mock.upd(path); try{ const r=await fetch(path,{method:"POST",headers:{"X-Token":TOKEN}}); return await r.json(); }catch(e){ return {error:"Not connected"}; } }
+function renderUpd(){
+  const U=S&&S.update; if(!U){ $("upd").innerHTML=""; return; }
+  $("upd").innerHTML= U.available
+    ? `<div class="avail" id="uOpen"><div class="ui">↑</div><div><b>Update available</b><small>Version ${esc(U.latest)} · click to install</small></div></div>`
+    : `<div class="line">v${esc(U.current||"?")}<span style="flex:1"></span>${U.configured?`<button id="uCheck">${U.checking?"Checking…":"Check for updates"}</button>`:`<span title="Updates aren't connected yet">Updates not set up</span>`}</div>`;
+  const o=$("uOpen"); if(o) o.onclick=openUpd;
+  const c=$("uCheck"); if(c) c.onclick=async()=>{ c.textContent="Checking…"; const r=await upPost("/api/update/check"); S.update=r; renderUpd(); toast(r.error?r.error:r.available?`Version ${r.latest} is available`:"You have the newest version"); if(r.available) openUpd(); };
+  if(UPDATING){ $("umStep").textContent=U.step||"Restarting…"; if(U.error){ UPDATING=false; $("umProg").style.display="none"; $("umErr").style.display="block"; $("umErr").innerHTML=`<b>Update didn't finish:</b> ${esc(U.error)}. Nothing was changed.`; $("umGo").disabled=false; $("umLater").disabled=false; } }
+}
+function openUpd(){ const U=S.update||{}; $("umTitle").textContent=`Version ${U.latest} is ready`; $("umSub").textContent=`You have version ${U.current}.`;
+  $("umNotes").innerHTML=(U.notes||[]).map(n=>`<li>${esc(n)}</li>`).join("")||"<li>Improvements and fixes</li>"; $("umErr").style.display="none"; $("umProg").style.display="none"; $("umGo").disabled=false; $("updModal").classList.add("on"); }
+$("umLater").onclick=()=>$("updModal").classList.remove("on");
+$("umGo").onclick=async()=>{ $("umGo").disabled=true; $("umLater").disabled=true; $("umErr").style.display="none"; $("umProg").style.display="flex"; $("umStep").textContent="Starting…"; UPDATING=true;
+  const r=await upPost("/api/update/apply"); if(r&&r.error){ UPDATING=false; $("umProg").style.display="none"; $("umErr").style.display="block"; $("umErr").textContent=r.error; $("umGo").disabled=false; $("umLater").disabled=false; } };
+
+async function poll(){
+  try{ S=MOCK?Mock.state():await (await fetch("/api/summary",{cache:"no-store"})).json();
+    if(!MOCK){ if(BOOT&&S.boot&&S.boot!==BOOT){ location.reload(); return; } BOOT=BOOT||S.boot; } }
+  catch(e){ if(UPDATING){ $("umStep").textContent="Restarting…"; return; }
+    if(!S){ MOCK=true; $("demoNote").style.display="block"; S=Mock.state(); } }
+  render(); renderUpd();
+}
+
+/* ---------- preview data (only when this file is opened on its own) */
+const MU={current:"1.4.0",latest:"1.5.0",available:true,configured:true,notes:["Example: new widget themes","Example: faster startup"]};
+const Mock=(()=>{ let boost=false,since=0,scanning=0; const t0=Date.now()/1000;
+  return { upd(p){ if(p.endsWith("apply")){ MU.step="Downloading the update…"; setTimeout(()=>MU.step="Installing…",1500); setTimeout(()=>{ Object.assign(MU,{current:"1.5.0",available:false,step:null}); UPDATING=false; $("updModal").classList.remove("on"); toast("Updated to version 1.5.0"); },3500); return {ok:true}; } return MU; },
+   act(id){ if(id=="boost"){boost=true;since=Date.now()/1000;} if(id=="restore") boost=false; if(id=="quickscan") scanning=Date.now()/1000; },
+   state(){ const now=Date.now()/1000, w=x=>x+Math.sin(now/7+x)*1.5;
+    return {update:MU,apps:{health:{name:"PC Health",port:8777,up:true},shield:{name:"PC Shield",port:8780,up:true},boost:{name:"Game Boost",port:8782,up:true}},
+     health:{score:92,reasons:["GPU temperature is Good for gaming load (-5)"],host:"JosePC",uptime:now-t0+5*3600+1200,source:"demo",
+       cpu:{name:"Intel Core i7-14700K",temp:w(boost?68:52),load:boost?54:14,level:boost?1:0,state:boost?"gaming":"low"},
+       gpu:{name:"NVIDIA GeForce RTX 4070 Ti SUPER",temp:w(boost?66:41),load:boost?92:6,level:boost?1:0,state:boost?"gaming":"idle"},
+       ram:{pct:boost?58:47,used:15,total:32},net:{ping:w(14),jitter:1.2,loss:0,down:.4,up:.1,speedtest:{ts:now-3*3600,down:912,up:41}},
+       disks:[{name:"C:\\",used_pct:64,total_gb:1863,free_gb:671},{name:"D:\\",used_pct:83,total_gb:3726,free_gb:633}],gaming:{active:boost,game:boost?"EA SPORTS FC 27":null}},
+     shield:{score:85,threats:0,scan:{running:scanning&&now-scanning<25},last_scan:{ts:scanning||now-2*86400},last_clean:{ts:now-5*86400},
+       todo:[{name:"Block unwanted apps (PUA)",detail:"Off - adware bundled with free downloads can get through",pts:5},{name:"Secure Boot",detail:"Off - turn on in BIOS (needed for some anti-cheat)",pts:5}]},
+     boost:{active:boost,since,game:boost?"EA SPORTS FC 27":null,mem:{avail:(boost?13.4:16.9)*2**30},settings:{auto_boost:true},net:{},
+       todo:[{name:"Hardware-accelerated GPU scheduling",detail:"Off: turn on in Graphics settings (needs a restart)"}]}}; } }; })();
+
+/* ---------- desktop widget (only in the desktop app) */
+async function wState(){ try{ const on=await window.pywebview.api.widget_open(); $("wBtn").classList.toggle("on",!!on); $("wSub").textContent=on?"On your desktop":"Show on desktop"; }catch(e){} }
+window.addEventListener("pywebviewready",()=>{ $("wBtn").style.display="flex"; wState(); setInterval(wState,2000); });
+$("wBtn").onclick=async()=>{ try{ await window.pywebview.api.toggle_widget(); setTimeout(wState,400); }catch(e){} };
+
+show(localStorage.getItem("hub-view")||"ov");
+poll(); setInterval(()=>{ if(!UPDATING) poll(); },3000); setInterval(()=>{ if(UPDATING) poll(); },800);
+</script>
+</body>
+</html>

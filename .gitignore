@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.log
+*.log.old
+*.db
+*.db-*
+boost_state.json
+history.json
+widget.json
+webdata/
+backup/
+reports/
+*.zip

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Boost</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#07080c; --card:#0f1117; --card2:#151821; --line:#1f2330; --line2:#2b3040;
+  --text:#eef0f6; --text2:#a0a6b8; --text3:#6b7184;
+  --hot:#ff4d2e; --hot2:#ff9f1c; --glow:rgba(255,77,46,.28);
+  --ok:#0aac23; --warn:#fbb315; --bad:#dc3c3d; --info:#338ced;
+  --mem:#9887ef; --cpu:#338ced; --ping:#00a888;
+  --r:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Inter","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(900px 520px at 50% -12%,rgba(255,77,46,.13),transparent 65%)}
+button{font:inherit}
+.wrap{max-width:1380px;margin:0 auto;padding:0 26px 60px}
+header{display:flex;align-items:center;gap:14px;height:68px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:850;letter-spacing:.06em}
+.logo .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--hot),var(--hot2));box-shadow:0 6px 22px var(--glow)}
+.spacer{flex:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid var(--line2);background:var(--card);white-space:nowrap}
+.chip .d{width:8px;height:8px;border-radius:50%}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media (max-width:1150px){.c3,.c4,.c5,.c6,.c7,.c8{grid-column:span 12}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;min-width:0}
+.card h3{margin:0;font-size:15px;font-weight:750}
+.sub{color:var(--text3);font-size:12.5px;margin-top:2px}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.k{color:var(--text3);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:750}
+.muted{color:var(--text2)}.faint{color:var(--text3)}
+.btn{cursor:pointer;border:1px solid var(--line2);background:var(--card2);color:var(--text);border-radius:10px;padding:8px 14px;font-weight:650;font-size:13px;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--hot)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.sm{padding:4px 10px;font-size:12px;border-radius:8px}
+.btn.danger{background:color-mix(in srgb,var(--bad) 15%,transparent);border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.note{padding:11px 14px;border-radius:12px;font-size:13px;border:1px solid color-mix(in srgb,var(--c,var(--info)) 45%,transparent);background:color-mix(in srgb,var(--c,var(--info)) 9%,transparent)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1fr auto 1fr;gap:26px;align-items:stretch;margin-bottom:16px}
+.hero>.card{display:flex;flex-direction:column}
+.hero>.card #gStats{margin-top:auto!important;padding-top:16px}
+.hero #steps{max-height:290px;overflow:auto}
+.kv{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.kv div{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px;color:var(--text2)}
+.kv b{color:var(--text);font-weight:750}
+.rampill{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--text2);letter-spacing:.04em;margin:2px 0 10px}
+.rampill i{width:8px;height:8px;border-radius:50%;display:inline-block}
+@media (max-width:1150px){.hero{grid-template-columns:1fr}}
+.boostwrap{position:relative;width:300px;height:300px;display:grid;place-items:center;margin:0 auto}
+.boostwrap svg.ringbg{position:absolute;inset:0;pointer-events:none}
+.boost{position:relative;width:220px;height:220px;border-radius:50%;border:0;cursor:pointer;color:#fff;
+  background:radial-gradient(circle at 35% 30%,#ff7b54,var(--hot) 45%,#b81d0b 100%);
+  box-shadow:0 0 0 10px rgba(255,77,46,.10),0 0 60px var(--glow),inset 0 -10px 30px rgba(0,0,0,.35),inset 0 8px 20px rgba(255,255,255,.18);
+  transition:transform .15s, box-shadow .3s; display:grid;place-items:center;text-align:center}
+.boost:hover{transform:scale(1.03)}
+.boost:active{transform:scale(.97)}
+.boost b{display:block;font-size:40px;letter-spacing:.08em;font-weight:900;line-height:1}
+.boost span{display:block;font-size:12.5px;font-weight:650;opacity:.9;margin-top:8px}
+.boost.on{background:radial-gradient(circle at 35% 30%,#3ee07a,#0aac23 45%,#056f15 100%);box-shadow:0 0 0 10px rgba(10,172,35,.12),0 0 70px rgba(10,172,35,.35),inset 0 -10px 30px rgba(0,0,0,.35),inset 0 8px 20px rgba(255,255,255,.18)}
+.boost.busy{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 22px rgba(255,77,46,.05),0 0 90px var(--glow)}}
+.orbit{position:absolute;inset:10px;pointer-events:none;border-radius:50%;border:2px dashed rgba(255,159,28,.25);animation:spin 18s linear infinite}
+.boost.on~.orbit{border-color:rgba(10,172,35,.35);animation-duration:6s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.under{text-align:center;margin-top:8px}
+.under .row{justify-content:center}
+.game{display:flex;gap:14px;align-items:center}
+.gicon{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,color-mix(in srgb,var(--hot) 30%,var(--card2)),var(--card2));border:1px solid var(--line2);flex:none}
+.big{font-size:26px;font-weight:850;letter-spacing:-.02em}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.stat .v{font-size:19px;font-weight:800;margin-top:2px}
+.stat .v small{font-size:12px;color:var(--text2);font-weight:650;margin-left:2px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);animation:in .35s both}
+.steps li:nth-child(2){animation-delay:.08s}.steps li:nth-child(3){animation-delay:.16s}.steps li:nth-child(4){animation-delay:.24s}.steps li:nth-child(5){animation-delay:.32s}
+@keyframes in{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
+.ic2{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;flex:none;color:#fff;font-size:12px;font-weight:800}
+.steps b{display:block;font-size:13.5px}
+.steps span{color:var(--text2);font-size:12.5px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* charts */
+.chart{position:relative}
+.chart svg{display:block;width:100%;overflow:visible}
+.tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font-size:12px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:none;z-index:50;white-space:nowrap}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>span{display:block;height:100%;border-radius:99px;transition:width .5s}
+
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:left;color:var(--text3);font-weight:750;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--card)}
+table.t td{padding:8px 10px;border-bottom:1px solid var(--line)}
+table.t tr:last-child td{border-bottom:0}
+table.t tr.isgame td{background:color-mix(in srgb,var(--hot) 9%,transparent)}
+.num{text-align:right;white-space:nowrap}
+.acts{width:1%}
+.btn.xs{padding:4px 9px;font-size:11.5px;border-radius:8px}
+.tbl{overflow:auto;max-height:470px;border:1px solid var(--line);border-radius:12px}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--card2);border:1px solid var(--line2);color:var(--text2);white-space:nowrap}
+.tag.hi{color:#fff;background:color-mix(in srgb,var(--hot) 30%,transparent);border-color:color-mix(in srgb,var(--hot) 60%,transparent)}
+.tag.lo{color:var(--text3)}
+.li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.dot{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff;font-size:12px;font-weight:800}
+.li .t{font-weight:650}
+.li .d{color:var(--text2);font-size:12.5px}
+.imp{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);border:1px solid var(--line2);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.sw{position:relative;width:42px;height:24px;flex:none;cursor:pointer;display:inline-block}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;border-radius:99px;background:var(--line2);transition:.2s}
+.sw span::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+span{background:var(--hot)}
+.sw input:checked+span::after{transform:translateX(18px)}
+.tabs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.tabs button{border:0;background:transparent;color:var(--text2);padding:6px 13px;border-radius:9px;cursor:pointer;font-weight:650;font-size:13px}
+.tabs button.on{background:var(--card);color:var(--text)}
+.tips{display:grid;gap:8px;margin-top:12px}
+.tips div{display:flex;gap:10px;padding:10px 12px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:13px}
+.tips div b{min-width:170px}
+kbd{font:700 12px ui-monospace,Consolas,monospace;padding:2px 7px;border-radius:6px;border:1px solid var(--line2);border-bottom-width:2px;background:var(--card2)}
+footer{margin-top:30px;color:var(--text3);font-size:12px;text-align:center}
+</style>
+<script id="pchub-embed">if(window.top!==window)document.documentElement.classList.add("embedded");</script>
+<style>html.embedded header .logo{display:none!important}</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></div>GAME BOOST</div>
+  <span class="spacer"></span>
+  <span class="chip" id="hkChip">⌨ In-game: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>B</kbd></span>
+  <span class="chip" id="stChip"><span class="d" style="background:var(--text3)"></span>Ready</span>
+</header>
+<div class="note" id="demoNote" style="display:none;margin-bottom:16px;--c:var(--warn)"><b>Preview · simulated data.</b> Install Game Boost (double-click <code>install.bat</code>) to boost your real PC.</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="card">
+    <div class="k">Game</div>
+    <div class="game" style="margin-top:10px"><div class="gicon" id="gIcon">🎮</div><div style="min-width:0"><div class="big" id="gName" style="font-size:22px">No game running</div><div class="muted" id="gSub">Start a game. It's detected automatically</div></div></div>
+    <div class="kv" id="gNow"></div>
+    <div class="stats" style="margin-top:16px" id="gStats"></div>
+  </div>
+  <div>
+    <div class="boostwrap">
+      <svg class="ringbg" viewBox="0 0 300 300" id="memRing"></svg>
+      <button class="boost" id="boostBtn"><div><b id="bTxt">BOOST</b><span id="bSub">One click · fully reversible</span></div></button>
+      <div class="orbit"></div>
+    </div>
+    <div class="under"><div class="rampill" id="ramPill"></div><div class="row"><button class="btn sm" id="restoreBtn" style="display:none">Stop boost & restore</button><button class="btn sm" id="freeBtn">🧠 Free RAM only</button></div><div class="faint" id="freeMsg" style="font-size:12px;margin-top:6px"></div></div>
+  </div>
+  <div class="card">
+    <div class="ch" style="margin-bottom:10px"><div><div class="k">Boost status</div><div class="big" id="bsTitle" style="font-size:20px;margin-top:4px">Not boosted</div></div><span class="chip" id="bsTime" style="display:none"></span></div>
+    <ul class="steps" id="steps"><li><div class="ic2" style="background:var(--line2)">i</div><div><b>Press BOOST when you start playing</b><span>Or leave Auto-boost on and it happens by itself when a game launches.</span></div></li></ul>
+  </div>
+</div>
+
+<!-- LIVE -->
+<div class="grid">
+  <div class="card c4"><div class="ch"><div><h3>Memory (RAM)</h3><div class="sub" id="memSub">—</div></div><b class="big" style="font-size:22px" id="memNow">–</b></div><div class="chart" id="memChart"></div></div>
+  <div class="card c4"><div class="ch"><div><h3>CPU</h3><div class="sub">Total use across all cores</div></div><b class="big" style="font-size:22px" id="cpuNow">–</b></div><div class="chart" id="cpuChart"></div></div>
+  <div class="card c4"><div class="ch"><div><h3>Ping</h3><div class="sub" id="pingSub">—</div></div><b class="big" style="font-size:22px" id="pingNow">–</b></div><div class="chart" id="pingChart"></div></div>
+  <div class="c12 faint" style="font-size:12px;margin-top:-6px">Shaded areas = boost active · last 10 minutes</div>
+
+  <div class="card c7">
+    <div class="ch"><div><h3>What's using your PC</h3><div class="sub">Like Task Manager, but safe: Windows, anti-cheat, audio, controller/mouse software and Discord are locked 🔒 so you can't break your game.</div></div></div>
+    <div class="tbl"><table class="t" id="procs"></table></div>
+  </div>
+  <div class="card c5">
+    <div class="ch"><div><h3>Input-lag checklist</h3><div class="sub">The Windows settings that matter most</div></div><span class="chip" id="ckScore">–</span></div>
+    <div id="checks"></div>
+  </div>
+
+  <div class="card c7">
+    <div class="ch"><div><h3>Your games: best settings for low input lag</h3><div class="sub">These in-game settings make a bigger difference than anything Windows can do</div></div></div>
+    <div class="tabs" id="gTabs"></div>
+    <div class="tips" id="gTips"></div>
+  </div>
+  <div class="card c5">
+    <h3>Always start at High priority</h3><div class="sub">Windows itself applies this every time the game launches. It's safe with anti-cheat (Javelin, Ricochet) because the game is never touched.</div>
+    <div id="ifeo" style="margin-top:8px;max-height:290px;overflow:auto;padding-bottom:4px"></div>
+    <div class="k" style="margin-top:18px">Automation</div>
+    <div class="li"><div style="flex:1"><div class="t">Auto-boost when a game starts</div><div class="d">And automatically restore everything when you quit</div></div><label class="sw"><input type="checkbox" id="setAuto"><span></span></label></div>
+    <div class="li"><div style="flex:1"><div class="t">Keep RAM free while gaming</div><div class="d">Clears cached memory when free RAM drops below 15% (at most once a minute)</div></div><label class="sw"><input type="checkbox" id="setStandby"><span></span></label></div>
+  </div>
+</div>
+<footer>Game Boost never reads, writes or injects into your game, so it's invisible to anti-cheat. Every change is undone when you stop the boost or close the game.</footer>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const TOKEN="__GB_TOKEN__";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const GB=b=>b==null?"–":b>=2**30?(b/2**30).toFixed(1)+" GB":Math.round(b/2**20)+" MB";
+const dur=s=>{s=Math.max(0,s|0);const h=s/3600|0,m=(s%3600)/60|0;return h?`${h}h ${String(m).padStart(2,"0")}m`:`${m}m ${String(s%60).padStart(2,"0")}s`;};
+let S=null, MOCK=false, GTAB=localStorage.getItem("gb-tab")||"fc", BUSY=false;
+
+async function post(path,body={}){ if(MOCK) return Mock.post(path,body);
+  const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-Token":TOKEN},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({})); if(!r.ok&&j.error) alert(j.error); setTimeout(poll,300); return j; }
+async function poll(){ try{ S=MOCK?Mock.state():await (await fetch("/api/state",{cache:"no-store"})).json(); render(); }
+  catch(e){ if(!S){ MOCK=true; $("demoNote").style.display="block"; S=Mock.state(); render(); } } }
+
+/* ---------- charts: one measure per chart, shaded where boost was on */
+function chart(el,data,key,color,o){
+  const W=el.clientWidth||360,H=o.h||120,P={l:34,r:6,t:6,b:18},iw=W-P.l-P.r,ih=H-P.t-P.b;
+  if(data.length<2){ el.innerHTML=`<div class="faint" style="height:${H}px;display:grid;place-items:center">Collecting…</div>`; return; }
+  const t0=data[0].ts,t1=data[data.length-1].ts, vals=data.map(d=>d[key]).filter(v=>v!=null);
+  const ymax=o.ymax??Math.max(10,Math.ceil(Math.max(...vals,1)*1.25/10)*10);
+  const X=t=>P.l+(t-t0)/Math.max(1,t1-t0)*iw, Y=v=>P.t+ih-Math.min(v,ymax)/ymax*ih;
+  let h=`<svg width="${W}" height="${H}">`; let st=null;
+  data.forEach((d,i)=>{ if(d.boost&&st==null) st=d.ts; if((!d.boost||i==data.length-1)&&st!=null){ h+=`<rect x="${X(st)}" y="${P.t}" width="${Math.max(1,X(d.ts)-X(st))}" height="${ih}" fill="${css('--hot')}" opacity=".10" rx="3"/>`; st=null; } });
+  [0,.5,1].forEach(f=>{ const y=P.t+ih-f*ih; h+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="${css('--line')}"/><text x="${P.l-6}" y="${y+4}" text-anchor="end" font-size="10" fill="${css('--text3')}">${Math.round(ymax*f)}${o.unit}</text>`; });
+  let p="",pen=false; data.forEach(d=>{ const v=d[key]; if(v==null){pen=false;return;} p+=(pen?"L":"M")+X(d.ts).toFixed(1)+" "+Y(v).toFixed(1); pen=true; });
+  if(p) h+=`<path d="${p} L${X(t1)} ${P.t+ih} L${X(t0)} ${P.t+ih}Z" fill="${color}" opacity=".10"/><path d="${p}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>`;
+  const last=[...data].reverse().find(d=>d[key]!=null); if(last) h+=`<circle cx="${X(last.ts)}" cy="${Y(last[key])}" r="4" fill="${color}" stroke="${css('--card')}" stroke-width="2"/>`;
+  h+=`<text x="${P.l}" y="${H-3}" font-size="10" fill="${css('--text3')}">10 min ago</text><text x="${W-P.r}" y="${H-3}" text-anchor="end" font-size="10" fill="${css('--text3')}">now</text><line class="xh" y1="${P.t}" y2="${P.t+ih}" stroke="${css('--text3')}" style="display:none"/></svg>`;
+  el.innerHTML=h; el._c={data,X,key,o};
+  if(!el._b){ el._b=1; el.onmousemove=e=>{ const c=el._c,r=el.getBoundingClientRect(),mx=e.clientX-r.left; let b=null,bd=1e9; c.data.forEach(d=>{const q=Math.abs(c.X(d.ts)-mx); if(q<bd){bd=q;b=d;}});
+      const xh=el.querySelector(".xh"); xh.setAttribute("x1",c.X(b.ts)); xh.setAttribute("x2",c.X(b.ts)); xh.style.display="";
+      const tip=$("tip"); tip.innerHTML=`<div class="faint">${new Date(b.ts*1000).toLocaleTimeString()}${b.boost?" · ⚡ boosted":""}</div><b>${b[c.key]==null?"–":Math.round(b[c.key])+c.o.unit}</b> ${c.o.label}`; tip.style.display="block"; tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+"px"; tip.style.top=(e.clientY+12)+"px"; };
+    el.onmouseleave=()=>{ $("tip").style.display="none"; const xh=el.querySelector(".xh"); if(xh) xh.style.display="none"; }; }
+}
+function memRing(pct){ const r=140,c=2*Math.PI*r, col=pct>85?css('--bad'):pct>70?css('--warn'):css('--mem');
+  $("memRing").innerHTML=`<circle cx="150" cy="150" r="${r}" fill="none" stroke="${css('--line')}" stroke-width="6"/><circle cx="150" cy="150" r="${r}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c*pct/100} ${c}" transform="rotate(-90 150 150)" style="transition:stroke-dasharray .8s"/>`;
+  $("ramPill").innerHTML=`<i style="background:${col}"></i>RAM ${Math.round(pct)}% used`; }
+
+/* ---------- per-game tips */
+const GAMES={
+ fc:{n:"EA SPORTS FC 27",e:"⚽",tips:[
+  ["Display mode","Fullscreen, not Borderless or Windowed. Fullscreen skips the Windows compositor"],
+  ["V-Sync","OFF. This is the biggest input-lag setting in FC; V-Sync on can add 2-3 frames of delay"],
+  ["Frame rate","Set to your monitor's refresh rate (e.g. 144). If you have G-Sync/FreeSync, cap 3 fps below it"],
+  ["Controller","Plug it in with a USB cable. Bluetooth adds delay and can drop inputs"],
+  ["Steam / DS4 tools","If the controller double-inputs, turn off Steam Input for FC so only one driver reads it"],
+  ["Dynamic resolution","Off, so the frame time stays steady"],
+  ["Online","Use Ethernet. FC's online gameplay is very sensitive to ping spikes and packet loss"]]},
+ bf:{n:"Battlefield 6",e:"🪖",tips:[
+  ["NVIDIA Reflex","On + Boost (on AMD use Anti-Lag 2). Biggest latency win in shooters"],
+  ["Future frame rendering","OFF if the option exists. On means the CPU queues frames ahead, which adds delay"],
+  ["V-Sync","Off. With G-Sync/FreeSync, cap fps 3 below refresh, or let Reflex cap it"],
+  ["Display mode","Fullscreen"],
+  ["Frame generation","Off for competitive play. It raises fps but adds input delay"],
+  ["Upscaling","DLSS / FSR Quality or Balanced to raise fps. More fps means less delay"]]},
+ cod:{n:"Call of Duty",e:"🎯",tips:[
+  ["NVIDIA Reflex","On + Boost (AMD: Anti-Lag 2)"],
+  ["Display mode","Fullscreen Exclusive"],
+  ["V-Sync (gameplay & menus)","Off"],
+  ["Frame rate limit","Custom: 3 below your refresh rate with G-Sync, otherwise as high as stays stable"],
+  ["On-demand texture streaming","Off if your internet is slow or you see stutter. It downloads textures mid-match"],
+  ["Frame generation","Off for multiplayer"],
+  ["Controller","Wired USB; turn off \"Aim Assist\" slowdown options you don't like in the controller settings"]]},
+ all:{n:"Any game",e:"🎮",tips:[
+  ["Refresh rate","Make sure Windows runs your monitor at its max Hz (see checklist). It's the most common mistake"],
+  ["GPU driver","Keep NVIDIA / AMD drivers up to date; new games get latency fixes"],
+  ["NVIDIA Control Panel","Low Latency Mode: Ultra (for games without Reflex). Power: Prefer maximum performance"],
+  ["Mouse","1000 Hz polling or higher in your mouse software; acceleration off"],
+  ["Overlays","Close the ones you don't use (Discord overlay, Steam overlay, GeForce overlay)"],
+  ["Plugged in","Laptops: always play on the charger"]]}};
+function renderTips(){ $("gTabs").innerHTML=Object.entries(GAMES).map(([k,g])=>`<button data-g="${k}" class="${k==GTAB?"on":""}">${g.e} ${g.n}</button>`).join("");
+  $("gTips").innerHTML=GAMES[GTAB].tips.map(([a,b])=>`<div><b>${esc(a)}</b><span class="muted">${esc(b)}</span></div>`).join(""); }
+$("gTabs").onclick=e=>{const b=e.target.closest("button"); if(b){GTAB=b.dataset.g; localStorage.setItem("gb-tab",GTAB); renderTips();}};
+
+/* ---------- render */
+function render(){
+  if(!S) return;
+  const L=S.live, B=S.boost, g=L.game, m=L.mem||{};
+  { const n=L.net||{}, pc=(S.checks||[]).find(c=>/power/i.test(c.name)), bg=(L.procs||[]).filter(r=>!r.protected&&!(g&&r.pid==g.pid));
+    const kv=[["Free RAM",GB(m.avail)],["CPU load",Math.round(L.cpu||0)+"%"],["Ping",n.ping==null?"–":Math.round(n.ping)+" ms"],["Jitter",n.jitter==null?"–":n.jitter.toFixed(1)+" ms"],
+      ["Background apps",B.active?`${bg.filter(r=>/Below|Low/.test(r.priority)).length} of ${bg.length} lowered`:bg.length],["Power plan",B.active?"Ultimate / High":(pc&&pc.ok?"High":"Balanced")]];
+    $("gNow").innerHTML=`<div class="k" style="grid-column:1/-1;margin-bottom:2px">Your PC right now</div>`+kv.map(([k,v])=>`<div>${k}<b>${esc(String(v))}</b></div>`).join(""); }
+  // game card
+  $("gIcon").textContent= g? (/fc|fifa/i.test(g.exe)?"⚽":/bf|battlefield/i.test(g.exe)?"🪖":/cod|black|modern/i.test(g.exe)?"🎯":"🎮") : "🎮";
+  $("gName").textContent= g? g.name : "No game running";
+  $("gSub").innerHTML= g? `${esc(g.exe)} · ${g.known?"recognised game":"fullscreen app"}` : "Start a game. It's detected automatically.<br><span class='faint' style='font-size:12px'>Game running but not found? Click 🎮 next to it in <i>What's using your PC</i>.</span>";
+  $("gStats").innerHTML= g? [["Game RAM",GB(g.mem)],["Game CPU",Math.round(g.cpu)+"<small>%</small>"],["Priority",`<span style="font-size:15px">${esc(g.priority||"–")}</span>`]].map(([k,v])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("") : "";
+  // button
+  const btn=$("boostBtn"); btn.classList.toggle("on",!!B.active); btn.classList.toggle("busy",BUSY);
+  $("bTxt").textContent= BUSY?"…":B.active?"BOOSTED":"BOOST"; $("bSub").textContent= B.active? "Click to boost again" : g? `Prioritise ${g.name}` : "One click · fully reversible";
+  $("restoreBtn").style.display=B.active?"":"none";
+  memRing(m.pct||0);
+  const lf=B.last_free; $("freeMsg").textContent= lf&&Date.now()/1000-lf.ts<60? `Freed ${GB(lf.freed)} from ${lf.apps} background apps` : "";
+  // status
+  $("stChip").innerHTML= B.active? `<span class="d" style="background:var(--ok)"></span>Boost active` : `<span class="d" style="background:var(--text3)"></span>${S.settings.auto_boost?"Auto-boost armed":"Ready"}`;
+  $("bsTitle").textContent= B.active? (B.auto?"Auto-boosted":"Boosted") + (B.game?` · ${B.game.name}`:"") : "Not boosted";
+  $("bsTime").style.display=B.active?"":"none"; if(B.active) $("bsTime").textContent="⏱ "+dur(Date.now()/1000-B.since);
+  let stH=""; if(B.steps&&B.steps.length) stH=B.steps.map(s=>`<li><div class="ic2" style="background:${s.ok?"var(--ok)":s.ok===false?"var(--bad)":"var(--warn)"}">${s.ok?"✓":"!"}</div><div><b>${esc(s.k)}</b><span>${esc(s.d)}</span></div></li>`).join("");
+  else if(!B.active) stH=`<li><div class="ic2" style="background:var(--line2)">i</div><div><b>Press BOOST when you start playing</b><span>${S.settings.auto_boost?"Auto-boost is on, so this happens by itself when a game launches.":"Or turn on Auto-boost below."}</span></div></li>`;
+  if(stH&&stH!==$("steps")._h){ $("steps").innerHTML=stH; $("steps")._h=stH; }
+  // live
+  $("memNow").textContent=Math.round(m.pct||0)+"%"; $("memSub").textContent=`${GB(m.used)} of ${GB(m.total)} used · ${GB(m.avail)} free`;
+  $("cpuNow").textContent=Math.round(L.cpu||0)+"%";
+  const n=L.net||{}; $("pingNow").textContent=n.ping==null?"–":Math.round(n.ping)+" ms";
+  $("pingSub").textContent=`Jitter ${n.jitter==null?"–":n.jitter.toFixed(1)+" ms"} · loss ${n.loss==null?"–":Math.round(n.loss)+"%"}`;
+  chart($("memChart"),S.hist,"mem",css('--mem'),{ymax:100,unit:"%",label:"RAM used"});
+  chart($("cpuChart"),S.hist,"cpu",css('--cpu'),{ymax:100,unit:"%",label:"CPU"});
+  chart($("pingChart"),S.hist,"ping",css('--ping'),{unit:"ms",label:"ping"});
+  // processes
+  const rows=L.procs||[];
+  $("procs").innerHTML=`<tr><th>App</th><th class="num">RAM</th><th class="num">CPU</th><th>Priority</th><th class="num"></th></tr>`+rows.map(r=>{ const isG=g&&r.pid==g.pid;
+    return `<tr class="${isG?"isgame":""}"><td><b>${esc(r.name)}</b>${isG?' <span class="tag hi">GAME</span>':r.protected?' <span title="Protected" class="faint">🔒</span>':""}</td><td class="num">${GB(r.mem)}</td><td class="num">${r.cpu.toFixed(1)}%</td>
+     <td><span class="tag ${r.priority=="High"?"hi":/Below|Low/.test(r.priority)?"lo":""}">${esc(r.priority)}</span></td>
+     <td class="num acts">${r.protected||isG?"":`<button class="btn xs" data-g="${r.pid}" title="This is my game: always detect and boost it">🎮</button> <button class="btn xs" data-a="trim" data-p="${r.pid}" title="Free this app's idle memory">Free RAM</button> <button class="btn xs" data-a="${/Below|Low/.test(r.priority)?"normal":"lower"}" data-p="${r.pid}">${/Below|Low/.test(r.priority)?"Normal":"Lower"}</button> <button class="btn xs danger" data-a="close" data-p="${r.pid}" title="Close app">✕</button>`}</td></tr>`; }).join("");
+  $("procs").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{ const r=rows.find(x=>x.pid==b.dataset.p); if(b.dataset.a=="close"&&!confirm(`Close ${r.name}? Unsaved work in it will be lost.`)) return; post("/api/proc",{pid:+b.dataset.p,action:b.dataset.a}); });
+  $("procs").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ const r=rows.find(x=>x.pid==b.dataset.g); if(confirm(`Treat ${r.name} as a game? Game Boost will detect and boost it from now on.`)) post("/api/addgame",{pid:+b.dataset.g}); });
+  // checks
+  const C=S.checks||[]; $("ckScore").textContent=`${C.filter(c=>c.ok).length} / ${C.length} OK`;
+  $("checks").innerHTML=C.map(c=>`<div class="li"><div class="dot" style="background:${c.ok?"var(--ok)":"var(--warn)"}">${c.ok?"✓":"!"}</div><div style="flex:1;min-width:0"><div class="t">${esc(c.name)} <span class="imp">${esc(c.impact)}</span></div><div class="d">${esc(c.d)}</div></div>${c.fix&&!c.ok?`<button class="btn sm" data-fix="${c.fix}">${esc(c.fixlabel)}</button>`:""}</div>`).join("")||`<div class="faint">Checking…</div>`;
+  $("checks").querySelectorAll("[data-fix]").forEach(b=>b.onclick=()=>post("/api/fix",{id:b.dataset.fix}));
+  // ifeo
+  const F=S.ifeo||[]; const fav=["fc27.exe","bf6.exe","cod.exe","fc26.exe"];
+  const sorted=[...F].sort((a,b)=>(fav.indexOf(b.exe)>-1)-(fav.indexOf(a.exe)>-1)||b.on-a.on);
+  if(!$("ifeo").contains(document.activeElement)) $("ifeo").innerHTML=sorted.map(x=>`<div class="li" style="padding:8px 0"><div style="flex:1"><div class="t">${esc(x.name)}</div><div class="d">${esc(x.exe)}</div></div><label class="sw"><input type="checkbox" data-x="${esc(x.exe)}" ${x.on?"checked":""}><span></span></label></div>`).join("");
+  $("ifeo").querySelectorAll("[data-x]").forEach(i=>i.onchange=()=>post("/api/ifeo",{exe:i.dataset.x,on:i.checked}));
+  $("setAuto").checked=!!S.settings.auto_boost; $("setStandby").checked=!!S.settings.auto_standby_clean;
+}
+$("boostBtn").onclick=async()=>{ BUSY=true; render(); await post("/api/boost"); setTimeout(()=>{BUSY=false;poll();},1800); };
+$("restoreBtn").onclick=()=>post("/api/restore");
+$("freeBtn").onclick=()=>post("/api/freeram");
+$("setAuto").onchange=e=>post("/api/settings",{auto_boost:e.target.checked});
+$("setStandby").onchange=e=>post("/api/settings",{auto_standby_clean:e.target.checked});
+addEventListener("resize",render);
+
+/* ======================== preview mode (only when opened as a plain file) */
+const Mock=(()=>{
+  const now=()=>Date.now()/1000; let t0=now();
+  const base=[["FC27.exe",7.9e9,38],["chrome.exe",2.1e9,4],["Discord.exe",6.2e8,1.2],["msedge.exe",4.4e8,.6],["EADesktop.exe",3.9e8,.8],["steamwebhelper.exe",3.1e8,.3],["Spotify.exe",2.8e8,.9],
+    ["OneDrive.exe",1.9e8,.2],["NVIDIA App.exe",1.7e8,.3],["dwm.exe",1.4e8,2.1],["explorer.exe",1.3e8,.4],["Razer Synapse 3.exe",1.1e8,.2],["EAAntiCheat.GameService.exe",9.0e7,.5],["Teams.exe",2.4e8,.3],["pythonw.exe",6e7,.2]];
+  const prot=new Set(["discord.exe","dwm.exe","explorer.exe","razer synapse 3.exe","eaanticheat.gameservice.exe","pythonw.exe"]);
+  const st={settings:{auto_boost:true,auto_standby_clean:true},boost:{active:false,steps:[]},hist:[],
+    checks:[{id:"hz",name:"Monitor refresh rate",ok:false,impact:"Huge",d:"Running at 60 Hz, but your monitor supports 165 Hz! At 60 Hz every frame waits up to 17 ms instead of 6 ms",fix:"open:display",fixlabel:"Open display settings"},
+      {id:"gamemode",name:"Windows Game Mode",ok:true,impact:"Medium",d:"On: Windows pauses updates and background work while you play"},
+      {id:"dvr",name:"Xbox background recording",ok:false,impact:"Medium",d:"On: Windows is secretly recording gameplay, which costs GPU time and adds delay. (Turn it off unless you use Win+Alt+G clips)",fix:"dvr",fixlabel:"Turn off"},
+      {id:"mouse",name:"Mouse acceleration",ok:false,impact:"Aim",d:"\"Enhance pointer precision\" is on, which changes how far your aim moves depending on hand speed",fix:"mouse",fixlabel:"Turn off"},
+      {id:"hags",name:"Hardware-accelerated GPU scheduling",ok:true,impact:"Small",d:"On: needed for DLSS Frame Generation; slightly lowers latency on most PCs"},
+      {id:"net",name:"Internet connection",ok:true,impact:"Big online",d:"Wired (Ethernet): the lowest, steadiest ping"},
+      {id:"plan",name:"Power plan",ok:false,impact:"Small",d:"Balanced (Boost switches to Ultimate Performance while you play)"}],
+    ifeo:[["fc27.exe","EA SPORTS FC 27"],["bf6.exe","Battlefield 6"],["cod.exe","Call of Duty"],["fc26.exe","EA SPORTS FC 26"],["cs2.exe","Counter-Strike 2"],["r5apex.exe","Apex Legends"],["rocketleague.exe","Rocket League"]].map(([exe,name])=>({exe,name,on:false}))};
+  let mem=78, freed=0, boostedAt=null;
+  for(let i=150;i>0;i--) st.hist.push({ts:now()-i*2,mem:74+Math.random()*6,cpu:30+Math.random()*14,ping:16+Math.random()*5,boost:0});
+  function state(){
+    const B=st.boost.active, t=now();
+    mem += ((B?61:79)-mem)*0.12 + (Math.random()-.5);
+    const total=32*2**30;
+    st.live={cpu:(B?33:36)+Math.random()*8, mem:{total,pct:mem,used:total*mem/100,avail:total*(1-mem/100),free_pct:100-mem},
+      net:{ping:(B?15:17)+Math.random()*(B?2:6),jitter:B?0.8:2.6,loss:0},
+      procs:base.map(([name,m,c],i)=>({pid:1000+i,name,mem:B&&i>0&&!prot.has(name.toLowerCase())?m*.35:m,cpu:c*(.7+Math.random()*.6),protected:prot.has(name.toLowerCase()),
+        priority:i==0?(B?"High":"Normal"):(B&&!prot.has(name.toLowerCase())?"Below normal":"Normal")}))};
+    st.live.game={pid:1000,exe:"FC27.exe",name:"EA SPORTS FC 27",mem:7.9e9,cpu:38+Math.random()*6,known:true,priority:B?"High":"Normal"};
+    if(st.hist.length===0||t-st.hist[st.hist.length-1].ts>=1.4) st.hist.push({ts:t,mem,cpu:st.live.cpu,ping:st.live.net.ping,boost:B?1:0});
+    if(st.hist.length>300) st.hist.shift();
+    return JSON.parse(JSON.stringify(st));
+  }
+  function post(p,b){
+    if(p=="/api/boost") setTimeout(()=>{ Object.assign(st.boost,{active:true,since:now(),auto:false,game:{name:"EA SPORTS FC 27"},steps:[
+      {k:"EA SPORTS FC 27 set to High priority",ok:true,d:"Windows now gives your game first turn on the CPU"},
+      {k:"9 background apps moved to the back of the queue",ok:true,d:"Browsers, launchers and updaters get CPU time only when your game doesn't need it"},
+      {k:"Freed 5.6 GB of RAM",ok:true,d:"Cleared cached memory and trimmed 41 background apps. Your game's memory was not touched"},
+      {k:"Power plan: Ultimate Performance",ok:true,d:"Stops the CPU from napping between frames (less micro-stutter)"}]}); },1200);
+    if(p=="/api/restore") Object.assign(st.boost,{active:false,steps:[]});
+    if(p=="/api/freeram"){ mem-=9; st.boost.last_free={ts:now(),freed:2.9*2**30,apps:38}; }
+    if(p=="/api/fix"){ const c=st.checks.find(x=>x.fix==b.id); if(c&&!b.id.startsWith("open:")){ c.ok=true; c.d=b.id=="dvr"?"Off: no hidden video capture eating GPU time":"Off: raw, consistent aim"; } }
+    if(p=="/api/ifeo"){ const x=st.ifeo.find(i=>i.exe==b.exe); if(x) x.on=b.on; }
+    if(p=="/api/settings") Object.assign(st.settings,b);
+    if(p=="/api/addgame") alert("Added. It will be detected as a game from now on.");
+    if(p=="/api/proc"&&b.action=="close"){ const i=base.findIndex((_,j)=>1000+j==b.pid); if(i>0) base.splice(i,1); }
+    setTimeout(poll,50); return {ok:true};
+  }
+  return {state,post};
+})();
+renderTips(); poll(); setInterval(poll,1500);
+</script>
+</body>
+</html>
